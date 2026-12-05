@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплата Ghoust</title>
+    <style>
+        body {
+            background-color: #17212b; /* Темный фон в стиле Telegram */
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background-color: #232e3c;
+            padding: 40px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 16px;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+        .pay-btn {
+            background-color: #2ea6ff; /* Синий цвет Telegram */
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        .pay-btn:hover {
+            background-color: #1c8de6;
+        }
+        .back-btn {
+            background-color: transparent;
+            color: #a0a0a0;
+            border: 1px solid #a0a0a0;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        .back-btn:hover {
+            background-color: #2a3947;
+            color: #ffffff;
+        }
+        .success {
+            display: none;
+            font-size: 18px;
+            color: #4cd964;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Поддержка Ghoust</h1>
+        <p>Нажмите кнопку ниже, чтобы перевести оплату.</p>
+        
+        <div id="success-message" class="success">✅ Оплата успешно подтверждена!</div>
+
+        <!-- Кнопка оплаты -->
+        <button class="pay-btn" id="payBtn" onclick="confirmPayment()">Подтвердить оплату</button>
+
+        <!-- Кнопка возврата в Telegram -->
+        <button class="back-btn" onclick="returnToTelegram()">Вернуться в Telegram</button>
+    </div>
+
+    <script>
+        function confirmPayment() {
+            // Здесь можно добавить логику (например, скрыть кнопку оплаты)
+            document.getElementById('payBtn').style.display = 'none';
+            document.getElementById('success-message').style.display = 'block';
+            
+            // Ссылка на твоего бота (замени на своего)
+            const tgLink = "https://t.me/твой_бот"; 
+            
+            // Автоматический возврат через 2 секунды (опционально)
+            setTimeout(() => {
+                window.location.href = tgLink;
+            }, 2000);
+        }
+
+        function returnToTelegram() {
+            // Замени "твой_бот" на юзернейм твоего бота
+            window.location.href = "https://t.me/твой_бот";
+        }
+    </script>
+
+</body>
+</html>
