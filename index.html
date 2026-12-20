@@ -7,11 +7,6 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --fps: 60;
-    --anim-scale: 1;
-  }
-
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: #f5f8fc;
@@ -24,7 +19,6 @@
   header {
     background: #ffffff;
     border-bottom: 1px solid #e3eaf3;
-    box-shadow: 0 2px 10px rgba(20, 60, 120, .05);
   }
   .nav {
     max-width: 960px;
@@ -36,7 +30,7 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .logo { font-size: 20px; font-weight: 800; color: #1f6feb; letter-spacing: -.3px; white-space: nowrap; }
+  .logo { font-size: 20px; font-weight: 800; color: #1f6feb; white-space: nowrap; }
   .logo span { color: #1a2233; }
 
   .balance {
@@ -45,16 +39,12 @@
     padding: 6px 14px 6px 6px; border-radius: 999px;
     margin-left: auto; margin-right: 10px;
     user-select: none; cursor: pointer;
-    transition: background .2s, transform .15s;
   }
-  .balance:hover { background: #e2edff; }
-  .balance:active { transform: scale(.97); }
   .balance-circle {
     width: 30px; height: 30px; border-radius: 50%;
     background: #1f6feb; color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 15px; font-weight: 800;
-    box-shadow: 0 2px 8px rgba(31,111,235,.35);
   }
   .balance-amount {
     font-size: 15px; font-weight: 800; color: #1a2233;
@@ -66,10 +56,8 @@
     text-decoration: none; color: #4a5a70;
     font-size: 14px; font-weight: 600;
     padding: 8px 14px; border-radius: 8px;
-    transition: background .2s, color .2s;
     cursor: pointer; user-select: none;
   }
-  .menu a:hover { background: #eef4ff; color: #1f6feb; }
   .menu a.active { background: #1f6feb; color: #fff; }
 
   main {
@@ -83,7 +71,6 @@
     background: #ffffff;
     border-radius: 18px;
     padding: 36px 28px;
-    box-shadow: 0 10px 40px rgba(31, 111, 235, .12);
     border: 1px solid #e3eaf3;
     text-align: center;
   }
@@ -103,12 +90,8 @@
     background: #1f6feb; color: #fff;
     font-size: 17px; font-weight: 700;
     cursor: pointer;
-    transition: background .2s, transform .1s;
-    box-shadow: 0 8px 20px rgba(31, 111, 235, .3);
     display: flex; align-items: center; justify-content: center; gap: 10px;
   }
-  .pay-btn:hover:not(:disabled) { background: #1a5fd0; }
-  .pay-btn:active:not(:disabled) { transform: scale(.98); }
   .pay-btn:disabled { opacity: .6; cursor: not-allowed; }
 
   .spinner {
@@ -116,7 +99,7 @@
     border: 2.5px solid rgba(255,255,255,.4);
     border-top-color: #fff;
     border-radius: 50%;
-    animation: spin calc(.7s * var(--anim-scale)) linear infinite;
+    animation: spin .7s linear infinite;
     display: inline-block;
     flex-shrink: 0;
   }
@@ -127,6 +110,7 @@
 
   .status { display: none; margin-bottom: 14px; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
   .status.error { display: block; background: #fdecec; border: 1px solid #f1a5a5; color: #a82222; }
+  .status.ok { display: block; background: #e9f9ee; border: 1px solid #7fd69a; color: #1f7a3d; }
 
   .back-btn {
     width: 100%; margin-top: 12px; padding: 14px;
@@ -135,9 +119,7 @@
     background: transparent; color: #1f6feb;
     font-size: 15px; font-weight: 700;
     cursor: pointer;
-    transition: background .2s, color .2s;
   }
-  .back-btn:hover { background: #1f6feb; color: #fff; }
 
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
@@ -161,10 +143,7 @@
     border-radius: 12px; background: #f5f8fc;
     border: 1px solid #e3eaf3; margin-bottom: 10px;
     cursor: pointer;
-    transition: background .2s, border-color .2s, transform .1s;
   }
-  .product:hover { background: #eef4ff; border-color: #c9dcff; }
-  .product:active { transform: scale(.99); }
   .product-info { flex: 1; min-width: 0; }
   .product-name { font-size: 15px; font-weight: 800; color: #1a2233; margin-bottom: 4px; }
   .product-desc { font-size: 13px; color: #6b7a90; line-height: 1.4; }
@@ -173,20 +152,17 @@
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
 
-  /* ===== МОДАЛКА ===== */
   .modal-overlay {
     position: fixed; inset: 0;
     background: rgba(10, 20, 40, 0);
-    backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
     display: flex; align-items: center; justify-content: center;
     z-index: 1200;
     opacity: 0; pointer-events: none;
-    transition: background .35s ease, opacity .35s ease, backdrop-filter .35s ease;
+    transition: background .2s ease, opacity .2s ease;
     padding: 20px;
   }
   .modal-overlay.show {
-    background: rgba(10, 20, 40, .5);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    background: rgba(10, 20, 40, .6);
     opacity: 1; pointer-events: auto;
   }
 
@@ -195,11 +171,10 @@
     background: #ffffff;
     border-radius: 18px;
     padding: 28px 24px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.3);
     border: 1px solid #e3eaf3;
-    transform: translateY(20px) scale(.96);
+    transform: translateY(16px) scale(.97);
     opacity: 0;
-    transition: transform .35s cubic-bezier(.2,.9,.25,1.2), opacity .3s ease;
+    transition: transform .25s ease, opacity .2s ease;
     text-align: left;
   }
   .modal-overlay.show .modal { transform: translateY(0) scale(1); opacity: 1; }
@@ -214,7 +189,6 @@
     border-radius: 10px; border: 1.5px solid #d6e4ff;
     background: #f5f8fc; font-size: 15px; color: #1a2233;
     font-family: inherit; outline: none;
-    transition: border-color .2s, background .2s;
   }
   .field input:focus, .field textarea:focus { border-color: #1f6feb; background: #ffffff; }
   .field textarea { resize: vertical; min-height: 70px; }
@@ -225,57 +199,50 @@
     border-radius: 10px; background: #fdecec;
     border: 1px solid #f1a5a5; color: #a82222;
     font-size: 13px; font-weight: 600;
+    word-break: break-word;
   }
   .modal-error.show { display: block; }
+  .modal-error.ok {
+    display: block;
+    background: #e9f9ee;
+    border-color: #7fd69a;
+    color: #1f7a3d;
+  }
 
   .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
   .modal-btn {
     flex: 1; padding: 14px; border-radius: 12px;
     font-size: 15px; font-weight: 800; cursor: pointer;
-    transition: background .2s, color .2s, transform .1s;
     display: flex; align-items: center; justify-content: center; gap: 8px;
   }
   .modal-btn.cancel { background: transparent; border: 1.5px solid #d6e4ff; color: #4a5a70; }
-  .modal-btn.cancel:hover { background: #f5f8fc; }
-  .modal-btn.pay { background: #1f6feb; border: none; color: #fff; box-shadow: 0 8px 20px rgba(31,111,235,.3); }
-  .modal-btn.pay:hover:not(:disabled) { background: #1a5fd0; }
-  .modal-btn:active { transform: scale(.98); }
+  .modal-btn.pay { background: #1f6feb; border: none; color: #fff; }
   .modal-btn:disabled { opacity: .7; cursor: not-allowed; }
 
-  /* второе поле — скрыто, пока не введён юзернейм */
-  #reasonField { display: none; }
-  #reasonField.show { display: block; }
+  .code-row { display: flex; gap: 10px; }
+  .code-row .field { flex: 1; margin-bottom: 0; }
 
-  /* ===== ОВЕРЛЕЙ ОПЛАТЫ ===== */
   .overlay {
     position: fixed; inset: 0;
     background: rgba(10, 20, 40, 0);
-    backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     z-index: 1000;
     pointer-events: none; opacity: 0;
-    transition: background .45s ease, opacity .45s ease, backdrop-filter .45s ease;
+    transition: background .25s ease, opacity .25s ease;
   }
   .overlay.show {
-    background: rgba(10, 20, 40, .55);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    background: rgba(10, 20, 40, .7);
     opacity: 1; pointer-events: auto;
   }
 
   .glass-square {
     position: relative;
     width: 120px; height: 120px; border-radius: 28px;
-    background: rgba(255,255,255,.18);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.35);
-    box-shadow:
-      0 20px 50px rgba(0,0,0,.35),
-      inset 0 1px 0 rgba(255,255,255,.55),
-      inset 0 -10px 24px rgba(0,0,0,.12);
+    background: rgba(255,255,255,.22);
+    border: 1px solid rgba(255,255,255,.4);
     display: flex; align-items: center; justify-content: center;
     transform: scale(.6); opacity: 0;
-    transition: transform .45s cubic-bezier(.2,.9,.25,1.2), opacity .35s ease;
+    transition: transform .3s ease, opacity .25s ease;
   }
   .overlay.show .glass-square { transform: scale(1); opacity: 1; }
 
@@ -285,9 +252,9 @@
     border-width: 4px;
     border-color: rgba(255,255,255,.35);
     border-top-color: #fff;
-    animation: spin calc(.8s * var(--anim-scale)) linear infinite;
+    animation: spin .8s linear infinite;
     opacity: 0;
-    transition: opacity .25s ease;
+    transition: opacity .2s ease;
   }
   .overlay.show .glass-square .spinner { opacity: 1; }
   .overlay.show .glass-square.done .spinner { opacity: 0; }
@@ -297,43 +264,37 @@
     fill: none; stroke: #22c55e; stroke-width: 7;
     stroke-linecap: round; stroke-linejoin: round;
     stroke-dasharray: 60; stroke-dashoffset: 60;
-    filter: drop-shadow(0 0 8px rgba(34,197,94,.7));
   }
   .overlay.show .glass-square.done .check-svg path {
-    animation: draw .55s .05s ease forwards;
+    animation: draw .5s .05s ease forwards;
   }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 
   .paid-info {
     margin-top: 22px; text-align: center;
     transform: translateY(10px); opacity: 0;
-    transition: transform .4s ease .25s, opacity .4s ease .25s;
+    transition: transform .3s ease .2s, opacity .3s ease .2s;
   }
   .overlay.show .paid-info { transform: translateY(0); opacity: 1; }
   .paid-amount {
     font-size: 22px; font-weight: 800; color: #ffffff;
     letter-spacing: -.3px; margin-bottom: 6px;
-    text-shadow: 0 2px 10px rgba(0,0,0,.35);
   }
   .paid-note {
     font-size: 13px; font-weight: 600;
     color: rgba(255,255,255,.85);
     line-height: 1.4; max-width: 260px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.35);
   }
 
-  /* ===== ШТОРКА БАЛАНСА ===== */
   .balance-overlay {
     position: fixed; inset: 0;
     background: rgba(10, 20, 40, 0);
-    backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
     z-index: 1100;
     opacity: 0; pointer-events: none;
-    transition: background .35s ease, opacity .35s ease, backdrop-filter .35s ease;
+    transition: background .25s ease, opacity .25s ease;
   }
   .balance-overlay.show {
-    background: rgba(10, 20, 40, .45);
-    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    background: rgba(10, 20, 40, .55);
     opacity: 1; pointer-events: auto;
   }
 
@@ -344,17 +305,12 @@
     max-width: 440px;
     padding: 24px 16px 28px;
     border-radius: 24px 24px 0 0;
-    background: rgba(255,255,255,.55);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.7);
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
     border-bottom: none;
-    box-shadow:
-      0 -10px 40px rgba(0,0,0,.25),
-      inset 0 1px 0 rgba(255,255,255,.9);
     transform: translateY(110%);
     opacity: 0;
-    transition: transform .4s cubic-bezier(.2,.9,.25,1.1), opacity .3s ease;
+    transition: transform .3s ease, opacity .2s ease;
     z-index: 1101;
   }
   .balance-sheet.show { transform: translateY(0); opacity: 1; }
@@ -368,24 +324,10 @@
     border-radius: 14px;
     font-size: 15px; font-weight: 800;
     cursor: pointer;
-    border: 1px solid rgba(255,255,255,.8);
-    background: rgba(255,255,255,.7);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow:
-      0 6px 18px rgba(31,111,235,.12),
-      inset 0 1px 0 rgba(255,255,255,.9),
-      0 0 24px rgba(255,255,255,.85);
-    transition: transform .12s, background .2s, box-shadow .2s;
+    border: 1px solid #e3eaf3;
+    background: #f5f8fc;
     display: flex; flex-direction: column; align-items: center; gap: 6px;
   }
-  .sheet-btn:hover {
-    background: rgba(255,255,255,.9);
-    box-shadow:
-      0 6px 18px rgba(31,111,235,.12),
-      inset 0 1px 0 rgba(255,255,255,.9),
-      0 0 36px rgba(255,255,255,1);
-  }
-  .sheet-btn:active { transform: scale(.97); }
   .sheet-btn:disabled { opacity: .7; cursor: wait; }
   .sheet-btn .ico { font-size: 26px; line-height: 1; }
   .sheet-btn.withdraw { color: #a82222; }
@@ -473,30 +415,70 @@
   </div>
 </main>
 
-<!-- МОДАЛКА ТОВАРА -->
-<div class="modal-overlay" id="productModal">
+<!-- ШАГ 1: ЮЗЕРНЕЙМ -->
+<div class="modal-overlay" id="usernameModal">
   <div class="modal">
-    <h2 id="modalTitle">unmute</h2>
-    <div class="modal-sub">Заполните данные для снятия мута</div>
-
-    <div class="modal-error" id="modalError"></div>
-
-    <div class="field" id="usernameField">
+    <h2>unmute</h2>
+    <div class="modal-sub">Шаг 1 из 2 — введите юзернейм</div>
+    <div class="modal-error" id="usernameError"></div>
+    <div class="field">
       <label for="usernameInput">Юзернейм пользователя</label>
       <input id="usernameInput" type="text" placeholder="@username" autocomplete="off">
-      <div class="hint">Например: @durov. Нажмите Enter, чтобы перейти к причине</div>
+      <div class="hint">Например: @durov. Нажмите Enter, чтобы продолжить</div>
     </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="usernameCancel" type="button">Отмена</button>
+      <button class="modal-btn pay" id="usernameNext" type="button">Далее</button>
+    </div>
+  </div>
+</div>
 
-    <div class="field" id="reasonField">
+<!-- ШАГ 2: ПРИЧИНА -->
+<div class="modal-overlay" id="reasonModal">
+  <div class="modal">
+    <h2>unmute</h2>
+    <div class="modal-sub">Шаг 2 из 2 — укажите причину мута</div>
+    <div class="modal-error" id="reasonError"></div>
+    <div class="field">
       <label for="reasonInput">Последнее сообщение (причина мута)</label>
       <textarea id="reasonInput" placeholder="Что писал пользователь..."></textarea>
       <div class="hint">Укажите последнее сообщение перед мутом</div>
     </div>
-
     <div class="modal-actions">
-      <button class="modal-btn cancel" id="modalCancel" type="button">Отмена</button>
-      <button class="modal-btn pay" id="modalPay" type="button">Оплатить 100 ₽</button>
+      <button class="modal-btn cancel" id="reasonBack" type="button">Назад</button>
+      <button class="modal-btn pay" id="reasonPay" type="button">Оплатить 100 ₽</button>
     </div>
+  </div>
+</div>
+
+<!-- ПОПОЛНЕНИЕ ПО ПОЧТЕ -->
+<div class="modal-overlay" id="topupModal">
+  <div class="modal">
+    <h2>Пополнить баланс</h2>
+    <div class="modal-sub">Пополнение по почте — +50 ₽</div>
+
+    <div class="modal-error" id="topupError"></div>
+
+    <div class="field">
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="off">
+      <div class="hint">На эту почту придёт код подтверждения</div>
+    </div>
+
+    <div class="code-row">
+      <div class="field">
+        <label for="emailCode">Код из письма</label>
+        <input id="emailCode" type="text" placeholder="0000" maxlength="4" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+    <div class="hint" style="margin-top:6px" id="codeHint">Нажмите «Отправить код», чтобы получить письмо</div>
+
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn cancel" id="topupCancel" type="button">Закрыть</button>
+      <button class="modal-btn pay" id="emailPay" type="button">Пополнить +50 ₽</button>
+    </div>
+
+    <button class="back-btn" id="sendCodeBtn" type="button" style="margin-top:10px">Отправить код на почту</button>
   </div>
 </div>
 
@@ -530,28 +512,14 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
   (function () {
     'use strict';
 
-    function measureFPS() {
-      let frames = 0;
-      const start = performance.now();
-      function tick(now) {
-        frames++;
-        const elapsed = now - start;
-        if (elapsed >= 400) {
-          const fps = Math.round((frames * 1000) / elapsed);
-          const clamped = Math.max(30, Math.min(fps, 240));
-          document.documentElement.style.setProperty('--fps', clamped);
-          document.documentElement.style.setProperty('--anim-scale', (60 / clamped).toFixed(3));
-          return;
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }
-    measureFPS();
+    const EMAILJS_SERVICE_ID = "service_c90qox5";
+    const EMAILJS_TEMPLATE_ID = "template_zoark9m";
+    const EMAILJS_PUBLIC_KEY = "5umTqdbYseW719ZKF";
 
     const TG_USERNAME = "DMNBX36306bot";
     const TG_LINK = `https://t.me/${TG_USERNAME}`;
@@ -573,21 +541,33 @@
     const balanceSheet = $('balanceSheet');
     const withdrawBtn = $('withdrawBtn');
     const topupBtn = $('topupBtn');
-    const amountValue = $('amountValue');
     const paidAmount = $('paidAmount');
 
-    const productModal = $('productModal');
-    const modalTitle = $('modalTitle');
-    const modalError = $('modalError');
+    const usernameModal = $('usernameModal');
     const usernameInput = $('usernameInput');
-    const usernameField = $('usernameField');
+    const usernameError = $('usernameError');
+    const usernameCancel = $('usernameCancel');
+    const usernameNext = $('usernameNext');
+
+    const reasonModal = $('reasonModal');
     const reasonInput = $('reasonInput');
-    const reasonField = $('reasonField');
-    const modalCancel = $('modalCancel');
-    const modalPay = $('modalPay');
+    const reasonError = $('reasonError');
+    const reasonBack = $('reasonBack');
+    const reasonPay = $('reasonPay');
+
+    const topupModal = $('topupModal');
+    const emailInput = $('emailInput');
+    const emailCode = $('emailCode');
+    const topupError = $('topupError');
+    const topupCancel = $('topupCancel');
+    const emailPay = $('emailPay');
+    const sendCodeBtn = $('sendCodeBtn');
+    const codeHint = $('codeHint');
 
     let balance = 0;
     let selectedProduct = null;
+    let currentUsername = '';
+    let pendingCode = null;
 
     function getBalance() { return balance; }
     function setBalance(v) {
@@ -640,7 +620,10 @@
       }, 400);
     }
     withdrawBtn.addEventListener('click', () => handleSheetAction(withdrawBtn, 'withdraw'));
-    topupBtn.addEventListener('click', () => handleSheetAction(topupBtn, 'topup'));
+    topupBtn.addEventListener('click', () => {
+      closeBalanceSheet();
+      openTopupModal();
+    });
 
     // ===== СТАТУС =====
     function setStatus(type, html) {
@@ -673,54 +656,212 @@
           name: el.dataset.product,
           price: Number(el.dataset.price) || 100
         };
-        openProductModal(selectedProduct);
+        openUsernameModal();
       });
     });
 
-    function openProductModal(product) {
-      modalTitle.textContent = product.name;
-      modalPay.textContent = 'Оплатить ' + product.price + ' ₽';
-      modalError.classList.remove('show');
-      modalError.textContent = '';
+    function openUsernameModal() {
+      currentUsername = '';
       usernameInput.value = '';
-      reasonInput.value = '';
-      // скрываем поле причины до ввода юзернейма
-      reasonField.classList.remove('show');
-      productModal.classList.add('show');
-      setTimeout(() => usernameInput.focus(), 250);
+      usernameError.classList.remove('show');
+      usernameError.textContent = '';
+      usernameModal.classList.add('show');
+      setTimeout(() => usernameInput.focus(), 200);
     }
-    function closeProductModal() {
-      productModal.classList.remove('show');
-    }
+    function closeUsernameModal() { usernameModal.classList.remove('show'); }
 
-    modalCancel.addEventListener('click', closeProductModal);
-    productModal.addEventListener('click', (e) => {
-      if (e.target === productModal) closeProductModal();
+    usernameCancel.addEventListener('click', closeUsernameModal);
+    usernameModal.addEventListener('click', (e) => {
+      if (e.target === usernameModal) closeUsernameModal();
     });
 
-    // ===== ENTER В ЮЗЕРНЕЙМЕ → ПОКАЗЫВАЕМ ПРИЧИНУ =====
-    usernameInput.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-
+    function goToReasonStep() {
       const username = usernameInput.value.trim();
       if (!username) {
-        modalError.textContent = 'Введите юзернейм пользователя';
-        modalError.classList.add('show');
+        usernameError.textContent = 'Введите юзернейм пользователя';
+        usernameError.classList.add('show');
         usernameInput.focus();
         return;
       }
       if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(username)) {
-        modalError.textContent = 'Некорректный юзернейм. Пример: @durov';
-        modalError.classList.add('show');
+        usernameError.textContent = 'Некорректный юзернейм. Пример: @durov';
+        usernameError.classList.add('show');
         usernameInput.focus();
         return;
       }
+      currentUsername = username;
+      closeUsernameModal();
+      openReasonModal();
+    }
+    usernameNext.addEventListener('click', goToReasonStep);
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); goToReasonStep(); }
+    });
 
-      modalError.classList.remove('show');
-      modalError.textContent = '';
-      reasonField.classList.add('show');
-      setTimeout(() => reasonInput.focus(), 50);
+    function openReasonModal() {
+      reasonInput.value = '';
+      reasonError.classList.remove('show');
+      reasonError.textContent = '';
+      reasonPay.textContent = 'Оплатить ' + (selectedProduct ? selectedProduct.price : 100) + ' ₽';
+      reasonModal.classList.add('show');
+      setTimeout(() => reasonInput.focus(), 200);
+    }
+    function closeReasonModal() { reasonModal.classList.remove('show'); }
+
+    reasonBack.addEventListener('click', () => {
+      closeReasonModal();
+      openUsernameModal();
+      usernameInput.value = currentUsername;
+    });
+    reasonModal.addEventListener('click', (e) => {
+      if (e.target === reasonModal) closeReasonModal();
+    });
+
+    // ===== ПОПОЛНЕНИЕ ПО ПОЧТЕ =====
+    function openTopupModal() {
+      emailInput.value = '';
+      emailCode.value = '';
+      topupError.classList.remove('show');
+      topupError.classList.remove('ok');
+      topupError.textContent = '';
+      sendCodeBtn.textContent = 'Отправить код на почту';
+      sendCodeBtn.disabled = false;
+      codeHint.textContent = 'Нажмите «Отправить код», чтобы получить письмо';
+      pendingCode = null;
+      topupModal.classList.add('show');
+      setTimeout(() => emailInput.focus(), 200);
+    }
+    function closeTopupModal() { topupModal.classList.remove('show'); }
+
+    topupCancel.addEventListener('click', closeTopupModal);
+    topupModal.addEventListener('click', (e) => {
+      if (e.target === topupModal) closeTopupModal();
+    });
+
+    function isValidEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    }
+
+    function generateCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    sendCodeBtn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!email) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Введите email';
+        emailInput.focus();
+        return;
+      }
+      if (!isValidEmail(email)) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Некорректный email. Пример: you@example.com';
+        emailInput.focus();
+        return;
+      }
+
+      topupError.className = 'modal-error';
+      topupError.textContent = '';
+
+      const code = generateCode();
+      pendingCode = code;
+
+      sendCodeBtn.disabled = true;
+      const originalText = sendCodeBtn.textContent;
+      sendCodeBtn.innerHTML = '<span class="spinner small dark"></span>Отправляем...';
+
+      try {
+        if (!window.emailjs) {
+          throw new Error('emailjs SDK не загружен (проверь интернет / блокировщик)');
+        }
+
+        const now = new Date();
+        const timeStr = now.toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+        await emailjs.send(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          {
+            email: email,
+            to_email: email,
+            passcode: code,
+            code: code,
+            time: timeStr
+          },
+          EMAILJS_PUBLIC_KEY
+        );
+
+        sendCodeBtn.textContent = 'Код отправлен на ' + email;
+        topupError.className = 'modal-error show ok';
+        topupError.textContent = 'Письмо отправлено на ' + email + '. Проверьте почту и папку «Спам».';
+        codeHint.textContent = 'Введите 4-значный код из письма';
+        emailCode.focus();
+      } catch (err) {
+        console.error('[EmailJS] error:', err);
+        pendingCode = null;
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.textContent = originalText;
+
+        let msg = 'Не удалось отправить письмо.';
+        if (err && err.text) msg += ' ' + err.text;
+        else if (err && err.message) msg += ' ' + err.message;
+        else if (typeof err === 'string') msg += ' ' + err;
+        topupError.className = 'modal-error show';
+        topupError.textContent = msg;
+      }
+    });
+
+    emailPay.addEventListener('click', () => {
+      if (emailPay.disabled) return;
+
+      const email = emailInput.value.trim();
+      const code = emailCode.value.trim();
+
+      if (!email) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Введите email';
+        emailInput.focus();
+        return;
+      }
+      if (!isValidEmail(email)) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Некорректный email';
+        emailInput.focus();
+        return;
+      }
+      if (!pendingCode) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Сначала отправьте код на почту';
+        return;
+      }
+      if (!code) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Введите код из письма';
+        emailCode.focus();
+        return;
+      }
+      if (code !== pendingCode) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Неверный код. Проверьте письмо.';
+        emailCode.focus();
+        return;
+      }
+
+      const original = emailPay.textContent;
+      emailPay.disabled = true;
+      emailPay.innerHTML = '<span class="spinner small"></span>Обработка...';
+
+      setTimeout(() => {
+        setBalance(getBalance() + 50);
+        emailPay.disabled = false;
+        emailPay.textContent = original;
+        closeTopupModal();
+        paidAmount.textContent = '+50 ₽';
+        glassSquare.classList.remove('done');
+        overlay.classList.add('show');
+        setTimeout(() => glassSquare.classList.add('done'), 700);
+      }, 600);
     });
 
     // ===== ОВЕРЛЕЙ =====
@@ -732,51 +873,29 @@
     }
 
     // ===== ОПЛАТА ТОВАРА =====
-    modalPay.addEventListener('click', () => {
-      if (!selectedProduct || modalPay.disabled) return;
-
-      const username = usernameInput.value.trim();
+    reasonPay.addEventListener('click', () => {
+      if (!selectedProduct || reasonPay.disabled) return;
       const reason = reasonInput.value.trim();
-
-      if (!username) {
-        modalError.textContent = 'Введите юзернейм пользователя';
-        modalError.classList.add('show');
-        usernameInput.focus();
-        return;
-      }
-      if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(username)) {
-        modalError.textContent = 'Некорректный юзернейм. Пример: @durov';
-        modalError.classList.add('show');
-        usernameInput.focus();
-        return;
-      }
       if (!reason) {
-        // если причина ещё не показана — показываем
-        if (!reasonField.classList.contains('show')) {
-          reasonField.classList.add('show');
-          setTimeout(() => reasonInput.focus(), 50);
-        }
-        modalError.textContent = 'Введите последнее сообщение (причину мута)';
-        modalError.classList.add('show');
+        reasonError.textContent = 'Введите последнее сообщение (причину мута)';
+        reasonError.classList.add('show');
+        reasonInput.focus();
         return;
       }
-
       const price = selectedProduct.price;
       if (getBalance() < price) {
-        modalError.textContent = 'Недостаточно средств на балансе. Пополните баланс.';
-        modalError.classList.add('show');
+        reasonError.textContent = 'Недостаточно средств на балансе. Пополните баланс.';
+        reasonError.classList.add('show');
         return;
       }
-
-      const original = modalPay.textContent;
-      modalPay.disabled = true;
-      modalPay.innerHTML = '<span class="spinner small"></span>Обработка...';
-
+      const original = reasonPay.textContent;
+      reasonPay.disabled = true;
+      reasonPay.innerHTML = '<span class="spinner small"></span>Обработка...';
       setTimeout(() => {
         setBalance(getBalance() - price);
-        modalPay.disabled = false;
-        modalPay.textContent = original;
-        closeProductModal();
+        reasonPay.disabled = false;
+        reasonPay.textContent = original;
+        closeReasonModal();
         showPaidOverlay(price);
       }, 600);
     });
@@ -785,17 +904,14 @@
     function startPayment() {
       if (payBtn.disabled) return;
       clearStatus();
-
       const price = selectedProduct ? selectedProduct.price : 100;
       if (getBalance() < price) {
         setStatus('error', 'Недостаточно средств на балансе. Пополните баланс.');
         return;
       }
-
       const original = payBtn.textContent;
       payBtn.disabled = true;
       payBtn.innerHTML = '<span class="spinner"></span>Обработка...';
-
       setTimeout(() => {
         setBalance(getBalance() - price);
         payBtn.disabled = false;
