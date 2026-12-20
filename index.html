@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Оплата Ghoust</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
 
   :root {
     --bg: #f5f8fc;
@@ -56,6 +61,15 @@
     flex-direction: column;
     transition: background .25s ease, color .25s ease;
   }
+
+  button, a, input, textarea, select, .product, .balance, .profile, .menu a {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  button:focus, a:focus, input:focus, textarea:focus, select:focus { outline: none; }
+  button:focus-visible, a:focus-visible { outline: none; }
+  button::-moz-focus-inner { border: 0; }
+  a { -webkit-user-drag: none; }
 
   header {
     background: var(--surface);
@@ -117,7 +131,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* ===== ПРОФИЛЬ ===== */
   .profile {
     display: flex; align-items: center; gap: 8px;
     background: var(--surface-2); border: 1px solid var(--border);
@@ -140,7 +153,56 @@
     max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
-  /* контейнер для виджета Telegram (скрываем, пока не в систему не вошли) */
+  .profile-card-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10, 20, 40, 0);
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    z-index: 1150; opacity: 0; pointer-events: none;
+    transition: background .2s ease, opacity .2s ease;
+    padding: 72px 20px 0;
+  }
+  .profile-card-overlay.show {
+    background: rgba(10, 20, 40, .35);
+    opacity: 1; pointer-events: auto;
+  }
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 24px 18px;
+    min-width: 180px;
+    text-align: center;
+    transform: translateY(-10px) scale(.96);
+    opacity: 0;
+    transition: transform .22s ease, opacity .2s ease;
+    box-shadow: 0 12px 32px rgba(10, 20, 40, .18);
+  }
+  .profile-card-overlay.show .profile-card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  .profile-card-avatar {
+    width: 84px; height: 84px; border-radius: 50%;
+    margin: 0 auto 12px;
+    background: #229ED9; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 800;
+    overflow: hidden;
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .profile-card-avatar img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .profile-card-name {
+    font-size: 16px; font-weight: 800; color: var(--text);
+    max-width: 200px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; margin: 0 auto;
+  }
+  .profile-card-username {
+    font-size: 13px; color: var(--text-2); margin-top: 4px;
+  }
+
   #tgLoginWrap {
     display: flex;
     justify-content: center;
@@ -388,7 +450,6 @@
   .sheet-btn.withdraw { color: var(--danger); }
   .sheet-btn.topup { color: var(--accent); }
 
-  /* админ */
   .admin-section { margin-bottom: 18px; }
   .admin-section h3 {
     font-size: 13px; font-weight: 800; color: var(--text-2);
@@ -509,7 +570,14 @@
   </div>
 </main>
 
-<!-- ШАГ 1: ЮЗЕРНЕЙМ -->
+<div class="profile-card-overlay" id="profileCardOverlay">
+  <div class="profile-card" id="profileCard">
+    <div class="profile-card-avatar" id="profileCardAvatar">T</div>
+    <div class="profile-card-name" id="profileCardName">Гость</div>
+    <div class="profile-card-username" id="profileCardUsername"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="usernameModal">
   <div class="modal">
     <h2>unmute</h2>
@@ -527,7 +595,6 @@
   </div>
 </div>
 
-<!-- ШАГ 2: ПРИЧИНА -->
 <div class="modal-overlay" id="reasonModal">
   <div class="modal">
     <h2>unmute</h2>
@@ -545,7 +612,6 @@
   </div>
 </div>
 
-<!-- ПОПОЛНЕНИЕ ПО ПОЧТЕ -->
 <div class="modal-overlay" id="topupModal">
   <div class="modal">
     <h2>Пополнить баланс</h2>
@@ -571,11 +637,10 @@
   </div>
 </div>
 
-<!-- НАСТРОЙКИ / ПРОФИЛЬ -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <h2>Настройки</h2>
-    <div class="modal-sub">Тема и аккаунт</div>
+    <div class="modal-sub">Смена темы</div>
 
     <div class="admin-section">
       <h3>Тема</h3>
@@ -585,37 +650,12 @@
       </div>
     </div>
 
-    <div class="admin-section">
-      <h3>Аккаунт</h3>
-      <div id="settingsAuthBlock">
-        <div class="hint" style="margin-bottom:8px">Войдите через Telegram — появится ваша аватарка и имя.</div>
-        <!-- Telegram Login Widget -->
-        <div id="tgLoginWrap">
-          <script async src="https://telegram.org/js/telegram-widget.js?22"
-                  data-telegram-login="DMNBX36306bot"
-                  data-size="large"
-                  data-onauth="onTelegramAuth(user)"
-                  data-request-access="write"></script>
-        </div>
-      </div>
-      <div id="settingsProfileBlock" style="display:none">
-        <div class="admin-stat"><span>Имя</span><b id="settingsUserName">—</b></div>
-        <button class="clear-history" id="logoutBtn" type="button" style="margin-top:10px">Выйти</button>
-      </div>
-    </div>
-
-    <div class="admin-section">
-      <h3>Админ-панель</h3>
-      <button class="clear-history" id="openAdminBtn" type="button">Открыть админ-панель</button>
-    </div>
-
     <div class="modal-actions" style="margin-top:10px">
       <button class="modal-btn cancel" id="settingsClose" type="button">Закрыть</button>
     </div>
   </div>
 </div>
 
-<!-- АДМИН-ПАНЕЛЬ -->
 <div class="modal-overlay" id="adminModal">
   <div class="modal">
     <h2>Админ-панель</h2>
@@ -681,7 +721,6 @@
   </div>
 </div>
 
-<!-- ОВЕРЛЕЙ ОПЛАТЫ -->
 <div class="overlay" id="overlay">
   <div class="glass-square" id="glassSquare">
     <span class="spinner"></span>
@@ -695,7 +734,6 @@
   </div>
 </div>
 
-<!-- ШТОРКА БАЛАНСА -->
 <div class="balance-overlay" id="balanceOverlay">
   <div class="balance-sheet" id="balanceSheet">
     <div class="sheet-title">Баланс</div>
@@ -713,9 +751,49 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-  // ===== TELEGRAM LOGIN CALLBACK (глобальная) =====
   window.onTelegramAuth = function (user) {
     if (!user) return;
+
+    try {
+      const newOwner = String(user.id);
+      const prevOwner = localStorage.getItem('ghoust_owner_id');
+
+      if (prevOwner && prevOwner !== newOwner) {
+        const oldSlot = {
+          balance: localStorage.getItem('ghoust_balance'),
+          history: localStorage.getItem('ghoust_history'),
+          prices:  localStorage.getItem('ghoust_prices'),
+          theme:   localStorage.getItem('ghoust_theme')
+        };
+        localStorage.setItem('ghoust_acc_' + prevOwner, JSON.stringify(oldSlot));
+
+        const newSlotRaw = localStorage.getItem('ghoust_acc_' + newOwner);
+        if (newSlotRaw) {
+          try {
+            const newSlot = JSON.parse(newSlotRaw);
+            if (newSlot.balance != null) localStorage.setItem('ghoust_balance', newSlot.balance);
+            else localStorage.removeItem('ghoust_balance');
+
+            if (newSlot.history != null) localStorage.setItem('ghoust_history', newSlot.history);
+            else localStorage.removeItem('ghoust_history');
+
+            if (newSlot.prices != null) localStorage.setItem('ghoust_prices', newSlot.prices);
+            else localStorage.removeItem('ghoust_prices');
+
+            if (newSlot.theme != null) localStorage.setItem('ghoust_theme', newSlot.theme);
+            else localStorage.removeItem('ghoust_theme');
+          } catch (e) {}
+        } else {
+          localStorage.removeItem('ghoust_balance');
+          localStorage.removeItem('ghoust_history');
+          localStorage.removeItem('ghoust_prices');
+          localStorage.removeItem('ghoust_theme');
+        }
+      }
+
+      localStorage.setItem('ghoust_owner_id', newOwner);
+    } catch (e) {}
+
     const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || ('ID ' + user.id);
     const data = {
       id: user.id,
@@ -742,7 +820,6 @@
 
     const TG_USERNAME = "DMNBX36306bot";
     const TG_LINK = `https://t.me/${TG_USERNAME}`;
-    const TG_DEEPLINK = `tg://resolve?domain=${TG_USERNAME}`;
     const isTelegramWebApp = Boolean(window.Telegram && window.Telegram.WebApp);
 
     const $ = (id) => document.getElementById(id);
@@ -752,7 +829,10 @@
     const LS_THEME = 'ghoust_theme';
     const LS_USER = 'ghoust_user';
     const LS_PRICES = 'ghoust_prices';
+    const LS_OWNER = 'ghoust_owner_id';
+    const ACC_PREFIX = 'ghoust_acc_';
     const ADMIN_PASSWORD = 'admin123';
+    const ADMIN_USERNAME = 'xollae';
 
     const payBtn = $('payBtn');
     const backBtn = $('backBtn');
@@ -774,6 +854,11 @@
     const profileBtn = $('profileBtn');
     const profileAvatar = $('profileAvatar');
     const profileName = $('profileName');
+
+    const profileCardOverlay = $('profileCardOverlay');
+    const profileCardAvatar = $('profileCardAvatar');
+    const profileCardName = $('profileCardName');
+    const profileCardUsername = $('profileCardUsername');
 
     const usernameModal = $('usernameModal');
     const usernameInput = $('usernameInput');
@@ -800,11 +885,6 @@
     const settingsClose = $('settingsClose');
     const themeLightBtn = $('themeLightBtn');
     const themeDarkBtn = $('themeDarkBtn');
-    const settingsAuthBlock = $('settingsAuthBlock');
-    const settingsProfileBlock = $('settingsProfileBlock');
-    const settingsUserName = $('settingsUserName');
-    const logoutBtn = $('logoutBtn');
-    const openAdminBtn = $('openAdminBtn');
 
     const adminModal = $('adminModal');
     const adminError = $('adminError');
@@ -874,6 +954,11 @@
       saveHistory(list);
       renderHistory();
     }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[c]);
+    }
     function renderHistory() {
       const list = loadHistory();
       if (!list.length) {
@@ -887,8 +972,8 @@
         return `
           <li class="history-item">
             <div class="history-info">
-              <div class="history-title">${it.title}</div>
-              <div class="history-meta">${it.date}${it.meta ? ' · ' + it.meta : ''}</div>
+              <div class="history-title">${esc(it.title)}</div>
+              <div class="history-meta">${esc(it.date)}${it.meta ? ' · ' + esc(it.meta) : ''}</div>
             </div>
             <div class="history-amount ${cls}">${amountStr}</div>
           </li>`;
@@ -921,7 +1006,6 @@
 
     function openSettings() {
       settingsModal.classList.add('show');
-      renderUserUI();
     }
     function closeSettings() { settingsModal.classList.remove('show'); }
     settingsClose.addEventListener('click', closeSettings);
@@ -929,7 +1013,6 @@
       if (e.target === settingsModal) closeSettings();
     });
 
-    // ===== ПОЛЬЗОВАТЕЛЬ =====
     function loadUser() {
       try { return JSON.parse(localStorage.getItem(LS_USER) || 'null'); }
       catch (e) { return null; }
@@ -939,33 +1022,64 @@
       else localStorage.removeItem(LS_USER);
       renderUserUI();
     }
+    function isAdminUser() {
+      const u = loadUser();
+      return !!(u && u.username && u.username.toLowerCase() === ADMIN_USERNAME);
+    }
+    function setAvatar(el, user, fallbackChar) {
+      el.innerHTML = '';
+      if (user && user.photo && /^https:\/\//.test(user.photo)) {
+        const img = document.createElement('img');
+        img.src = user.photo;
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        el.appendChild(img);
+      } else {
+        el.textContent = fallbackChar;
+      }
+    }
     function renderUserUI() {
       const u = loadUser();
       if (u) {
-        // аватарка: если есть photo — img, иначе буква
-        if (u.photo) {
-          profileAvatar.innerHTML = '<img src="' + u.photo + '" alt="">';
-        } else {
-          profileAvatar.textContent = (u.name || 'T').charAt(0).toUpperCase();
-        }
+        const initial = (u.name || 'T').charAt(0).toUpperCase();
+        setAvatar(profileAvatar, u, initial);
         profileName.textContent = u.name || 'Профиль';
-        settingsAuthBlock.style.display = 'none';
-        settingsProfileBlock.style.display = 'block';
-        settingsUserName.textContent = u.name || '—';
       } else {
+        profileAvatar.innerHTML = '';
         profileAvatar.textContent = 'T';
         profileName.textContent = 'Войти';
-        settingsAuthBlock.style.display = 'block';
-        settingsProfileBlock.style.display = 'none';
       }
     }
     window.__renderUserUI = renderUserUI;
 
-    profileBtn.addEventListener('click', openSettings);
-    logoutBtn.addEventListener('click', () => saveUser(null));
+    function openProfileCard() {
+      const u = loadUser();
+      if (u) {
+        const initial = (u.name || 'T').charAt(0).toUpperCase();
+        setAvatar(profileCardAvatar, u, initial);
+        profileCardName.textContent = u.name || 'Профиль';
+        profileCardUsername.textContent = u.username ? '@' + u.username : '';
+      } else {
+        profileCardAvatar.innerHTML = '';
+        profileCardAvatar.textContent = 'T';
+        profileCardName.textContent = 'Гость';
+        profileCardUsername.textContent = 'Войдите через Telegram';
+      }
+      profileCardOverlay.classList.add('show');
+    }
+    function closeProfileCard() {
+      profileCardOverlay.classList.remove('show');
+    }
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openProfileCard();
+    });
+    profileCardOverlay.addEventListener('click', (e) => {
+      if (e.target === profileCardOverlay) closeProfileCard();
+    });
 
-    // ===== АДМИН =====
     function openAdmin() {
+      if (!isAdminUser()) return;
       adminError.classList.remove('show');
       adminError.textContent = '';
       adminLoginBlock.style.display = 'block';
@@ -974,7 +1088,6 @@
       adminModal.classList.add('show');
     }
     function closeAdmin() { adminModal.classList.remove('show'); }
-    openAdminBtn.addEventListener('click', () => { closeSettings(); openAdmin(); });
     adminClose.addEventListener('click', closeAdmin);
     adminModal.addEventListener('click', (e) => {
       if (e.target === adminModal) closeAdmin();
@@ -1031,7 +1144,6 @@
       refreshAdminStats();
     });
 
-    // ===== ШТОРКА =====
     function openBalanceSheet() {
       balanceOverlay.classList.add('show');
       balanceSheet.classList.add('show');
@@ -1409,11 +1521,118 @@
       glassSquare.classList.remove('done');
     });
 
+    // ===== АРХИВАЦИЯ АККАУНТОВ =====
+    function readCurrentData() {
+      return {
+        balance: localStorage.getItem(LS_BALANCE),
+        history: localStorage.getItem(LS_HISTORY),
+        prices:  localStorage.getItem(LS_PRICES),
+        theme:   localStorage.getItem(LS_THEME)
+      };
+    }
+
+    function writeData(d) {
+      if (d.balance != null) localStorage.setItem(LS_BALANCE, d.balance);
+      else localStorage.removeItem(LS_BALANCE);
+
+      if (d.history != null) localStorage.setItem(LS_HISTORY, d.history);
+      else localStorage.removeItem(LS_HISTORY);
+
+      if (d.prices != null) localStorage.setItem(LS_PRICES, d.prices);
+      else localStorage.removeItem(LS_PRICES);
+
+      if (d.theme != null) localStorage.setItem(LS_THEME, d.theme);
+      else localStorage.removeItem(LS_THEME);
+    }
+
+    function archiveCurrentOwner() {
+      const prev = localStorage.getItem(LS_OWNER);
+      if (!prev) return;
+      try {
+        localStorage.setItem(ACC_PREFIX + prev, JSON.stringify(readCurrentData()));
+      } catch (e) {}
+    }
+
+    function restoreOwnerSlot(ownerId) {
+      const raw = localStorage.getItem(ACC_PREFIX + ownerId);
+      if (!raw) {
+        localStorage.removeItem(LS_BALANCE);
+        localStorage.removeItem(LS_HISTORY);
+        localStorage.removeItem(LS_PRICES);
+        localStorage.removeItem(LS_THEME);
+        return false;
+      }
+      try {
+        const slot = JSON.parse(raw);
+        writeData(slot);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function checkOwnerAndSwitch() {
+      const u = loadUser();
+      const currentOwner = u && u.id ? String(u.id) : 'guest';
+      const prevOwner = localStorage.getItem(LS_OWNER);
+
+      if (!prevOwner) {
+        localStorage.setItem(LS_OWNER, currentOwner);
+        return { changed: false, restored: false };
+      }
+
+      if (prevOwner === currentOwner) {
+        return { changed: false, restored: false };
+      }
+
+      archiveCurrentOwner();
+      const restored = restoreOwnerSlot(currentOwner);
+      localStorage.setItem(LS_OWNER, currentOwner);
+      return { changed: true, restored };
+    }
+
+    const switchInfo = checkOwnerAndSwitch();
+
     loadTheme();
     loadBalance();
     loadPrices();
     renderUserUI();
     renderHistory();
+
+    if (switchInfo.changed) {
+      console.log('[white] Владелец сменился. Данные старого аккаунта сохранены в архив.' +
+        (switchInfo.restored ? ' Данные нового аккаунта восстановлены.' : ' Новый аккаунт — чистый старт.'));
+    }
+
+    function injectAdminButtonIfNeeded() {
+      const u = loadUser();
+      const isAdmin = !!(u && u.username && u.username.toLowerCase() === ADMIN_USERNAME);
+      const existing = document.getElementById('openAdminBtn');
+      if (isAdmin && !existing) {
+        const section = document.createElement('div');
+        section.className = 'admin-section';
+        section.innerHTML = `
+          <h3>Админ</h3>
+          <button class="clear-history" id="openAdminBtn" type="button">Открыть админ-панель</button>
+        `;
+        const closeBtn = settingsClose.parentElement;
+        settingsModal.querySelector('.modal').insertBefore(section, closeBtn.parentElement);
+        document.getElementById('openAdminBtn').addEventListener('click', () => {
+          closeSettings();
+          openAdmin();
+        });
+      } else if (!isAdmin && existing) {
+        existing.closest('.admin-section').remove();
+      }
+    }
+
+    const origRenderUserUI = window.__renderUserUI;
+    window.__renderUserUI = function () {
+      origRenderUserUI();
+      injectAdminButtonIfNeeded();
+    };
+    injectAdminButtonIfNeeded();
+
   })();
 </script>
 
