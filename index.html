@@ -218,7 +218,9 @@
     border-radius: 18px;
     width: 320px;
     max-width: 100%;
-    overflow: hidden;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    overflow-x: hidden;
     text-align: center;
     transform: translateY(-10px) scale(.96);
     opacity: 0;
@@ -233,21 +235,28 @@
   .profile-card-banner {
     position: relative;
     height: 160px;
-    background: linear-gradient(135deg, #0a0a0f 0%, #1a1210 40%, #f97316 100%);
-    background-size: cover;
-    background-position: center;
+    width: 100%;
+    background:
+      radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.95) 0%, rgba(249, 115, 22, 0.25) 45%, transparent 70%),
+      linear-gradient(135deg, #0a0a0f 0%, #1a1210 45%, #f97316 100%);
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat;
+    overflow: hidden;
   }
   .profile-card-banner .banner-edit {
     position: absolute; top: 10px; right: 10px;
     width: 34px; height: 34px; border-radius: 50%;
-    background: rgba(0,0,0,.45); color: #fff;
+    background: rgba(0,0,0,.55); color: #fff;
     display: flex; align-items: center; justify-content: center;
     border: none; cursor: pointer; font-size: 14px;
+    z-index: 3;
   }
   .profile-card-banner .banner-edit svg { width: 16px; height: 16px; }
 
   .profile-card-avatar-wrap {
     position: relative;
+    z-index: 2;
     width: 96px; height: 96px;
     margin: -48px auto 0;
   }
@@ -257,8 +266,8 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 38px; font-weight: 800;
     overflow: hidden;
-    border: 4px solid var(--surface);
-    box-shadow: 0 0 0 1px var(--border);
+    border: 4px solid #14141a;
+    box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35);
   }
   .profile-card-avatar img {
     width: 100%; height: 100%; object-fit: cover; display: block;
@@ -296,6 +305,8 @@
   #tgLoginWrap {
     display: flex;
     justify-content: center;
+    align-items: center;
+    min-height: 44px;
     margin-top: 8px;
   }
 
@@ -764,24 +775,6 @@
   </div>
 </div>
 
-<!-- ВХОД В АККАУНТ -->
-<div class="modal-overlay" id="loginModal">
-  <div class="modal">
-    <h2>Вход в аккаунт</h2>
-    <div class="modal-sub">Авторизация через Telegram</div>
-    <div id="tgLoginWrap">
-      <script async src="https://telegram.org/js/telegram-widget.js?22"
-              data-telegram-login="DMNBX36306bot"
-              data-size="large"
-              data-onauth="onTelegramAuth(user)"
-              data-request-access="write"></script>
-    </div>
-    <div class="modal-actions" style="margin-top:14px">
-      <button class="modal-btn cancel" id="loginModalClose" type="button">Закрыть</button>
-    </div>
-  </div>
-</div>
-
 <!-- НАСТРОЙКИ (ТЕМА) -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
@@ -798,6 +791,18 @@
 
     <div class="modal-actions" style="margin-top:10px">
       <button class="modal-btn cancel" id="settingsClose" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ВХОД В АККАУНТ -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2>Вход в аккаунт</h2>
+    <div class="modal-sub">Авторизация через Telegram</div>
+    <div id="tgLoginWrap"></div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="modal-btn cancel" id="loginModalClose" type="button">Закрыть</button>
     </div>
   </div>
 </div>
@@ -993,11 +998,12 @@
       hash: user.hash
     };
     localStorage.setItem('ghoust_user', JSON.stringify(data));
+    if (typeof window.__renderUserUI === 'function') window.__renderUserUI();
 
     const lm = document.getElementById('loginModal');
     if (lm) lm.classList.remove('show');
-
-    if (typeof window.__renderUserUI === 'function') window.__renderUserUI();
+    const wrap = document.getElementById('tgLoginWrap');
+    if (wrap) wrap.innerHTML = '';
   };
 </script>
 
@@ -1028,7 +1034,8 @@
     const ACC_PREFIX = 'ghoust_acc_';
     const ADMIN_PASSWORD = 'admin123';
     const ADMIN_USERNAME = 'xollae';
-    const DEFAULT_BANNER = 'linear-gradient(135deg, #0a0a0f 0%, #1a1210 40%, #f97316 100%)';
+    const DEFAULT_BANNER = 'linear-gradient(135deg, #0a0a0f 0%, #1a1210 45%, #f97316 100%)';
+    const GUEST_AVATAR_URL = 'ava1.png';
     const GUEST_AVATAR_SVG = `
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <circle cx="50" cy="32" r="22" fill="currentColor"/>
@@ -1103,13 +1110,14 @@
     const sendCodeBtn = $('sendCodeBtn');
     const codeHint = $('codeHint');
 
-    const loginModal = $('loginModal');
-    const loginModalClose = $('loginModalClose');
-
     const settingsModal = $('settingsModal');
     const settingsClose = $('settingsClose');
     const themeLightBtn = $('themeLightBtn');
     const themeDarkBtn = $('themeDarkBtn');
+
+    const loginModal = $('loginModal');
+    const loginModalClose = $('loginModalClose');
+    const tgLoginWrap = $('tgLoginWrap');
 
     const adminModal = $('adminModal');
     const adminError = $('adminError');
@@ -1236,8 +1244,28 @@
       if (e.target === settingsModal) closeSettings();
     });
 
-    function openLoginModal() { loginModal.classList.add('show'); }
-    function closeLoginModal() { loginModal.classList.remove('show'); }
+    function renderTelegramWidget() {
+      if (!tgLoginWrap) return;
+      tgLoginWrap.innerHTML = '';
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://telegram.org/js/telegram-widget.js?22';
+      script.setAttribute('data-telegram-login', TG_USERNAME);
+      script.setAttribute('data-size', 'large');
+      script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+      script.setAttribute('data-request-access', 'write');
+      script.setAttribute('data-userpic', 'false');
+      tgLoginWrap.appendChild(script);
+    }
+
+    function openLoginModal() {
+      loginModal.classList.add('show');
+      setTimeout(renderTelegramWidget, 60);
+    }
+    function closeLoginModal() {
+      loginModal.classList.remove('show');
+      if (tgLoginWrap) tgLoginWrap.innerHTML = '';
+    }
     loginModalClose.addEventListener('click', closeLoginModal);
     loginModal.addEventListener('click', (e) => {
       if (e.target === loginModal) closeLoginModal();
@@ -1261,6 +1289,17 @@
     function getCustomBanner() { return localStorage.getItem(LS_BANNER); }
     function getCustomName() { return localStorage.getItem(LS_NAME); }
 
+    function setGuestAvatar(el) {
+      el.innerHTML = '';
+      el.classList.add('guest');
+      const img = document.createElement('img');
+      img.src = GUEST_AVATAR_URL;
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { el.innerHTML = GUEST_AVATAR_SVG; };
+      el.appendChild(img);
+    }
+
     function setAvatar(el, user, fallbackChar) {
       el.innerHTML = '';
       el.classList.remove('guest');
@@ -1273,8 +1312,7 @@
         img.referrerPolicy = 'no-referrer';
         el.appendChild(img);
       } else if (!user) {
-        el.classList.add('guest');
-        el.innerHTML = GUEST_AVATAR_SVG;
+        setGuestAvatar(el);
       } else {
         el.textContent = fallbackChar;
       }
@@ -1302,14 +1340,12 @@
         setAvatar(profileAvatar, u, initial);
         profileName.textContent = name;
       } else {
-        profileAvatar.classList.add('guest');
-        profileAvatar.innerHTML = GUEST_AVATAR_SVG;
+        setGuestAvatar(profileAvatar);
         profileName.textContent = 'Войти';
       }
     }
     window.__renderUserUI = renderUserUI;
 
-    // ===== UID =====
     function getAllUsedIds() {
       const used = new Set();
       const cur = localStorage.getItem(LS_UID);
@@ -1353,7 +1389,6 @@
       return uid;
     }
 
-    // ===== КАРТОЧКА ПРОФИЛЯ =====
     function openProfileCard() {
       const u = loadUser();
       const name = getDisplayName(u);
@@ -1732,7 +1767,7 @@
 
       try {
         if (!window.emailjs) {
-          throw new Error('emailjs SDK не загружен (проверь интернет / блокировщик)');
+          throw new Error('emailjs SDK не загружен');
         }
         const now = new Date();
         const timeStr = now.toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -1921,7 +1956,6 @@
       glassSquare.classList.remove('done');
     });
 
-    // ===== АРХИВАЦИЯ АККАУНТОВ =====
     function readCurrentData() {
       return {
         balance: localStorage.getItem(LS_BALANCE),
@@ -1997,11 +2031,6 @@
     loadPrices();
     renderUserUI();
     renderHistory();
-
-    if (switchInfo.changed) {
-      console.log('[white] Владелец сменился. Данные старого аккаунта сохранены в архив.' +
-        (switchInfo.restored ? ' Данные нового аккаунта восстановлены.' : ' Новый аккаунт — чистый старт.'));
-    }
 
     function injectAdminButtonIfNeeded() {
       const u = loadUser();
