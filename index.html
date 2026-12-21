@@ -1006,6 +1006,7 @@
     }
 
     if (typeof window.__renderUserUI === 'function') window.__renderUserUI();
+    if (typeof window.__syncBalanceFromServer === 'function') window.__syncBalanceFromServer();
 
     const lm = document.getElementById('loginModal');
     if (lm) lm.classList.remove('show');
@@ -1021,7 +1022,10 @@
     const EMAILJS_SERVICE_ID = "service_c90qox5";
     const EMAILJS_TEMPLATE_ID = "template_zoark9m";
     const EMAILJS_PUBLIC_KEY = "5umTqdbYseW719ZKF";
-    const PAY_PROXY_URL = "https://lucky-dawn-75d8.sergey67hs.workers.dev/api/confirm-purchase";
+    const WORKER_ORIGIN = "https://lucky-dawn-75d8.sergey67hs.workers.dev";
+    const PAY_PROXY_URL = WORKER_ORIGIN + "/api/confirm-purchase";
+    const BALANCE_URL = WORKER_ORIGIN + "/api/balance";
+    const GRANT_BALANCE_URL = WORKER_ORIGIN + "/api/grant-balance";
 
     const TG_USERNAME = "DMNBX36306bot";
     const TG_LINK = `https://t.me/${TG_USERNAME}`;
@@ -1188,6 +1192,22 @@
       if (!isNaN(saved) && saved >= 0) setBalance(saved, false);
       else setBalance(10000);
     }
+
+    async function syncBalanceFromServer() {
+      const u = loadUser();
+      const clean = u && u.username ? normalizeUsername(u.username) : '';
+      if (!clean) return;
+      try {
+        const res = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(clean)}`);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && typeof data.balance === 'number' && Number.isFinite(data.balance)) {
+          setBalance(data.balance);
+        }
+      } catch (err) {
+        console.error('[Balance sync]', err);
+      }
+    }
+    window.__syncBalanceFromServer = syncBalanceFromServer;
 
     function loadPrices() {
       try {
@@ -1613,13 +1633,17 @@
       if (e.target === grantItemModal) closeGrantItemModal();
     });
 
-    grantConfirmBtn.addEventListener('click', () => {
+    grantConfirmBtn.addEventListener('click', async () => {
       if (!grantTargetUsername || grantConfirmBtn.disabled) return;
       const product = grantProductSelect.value;
       const adminUser = loadUser();
-      const adminTag = adminUser && adminUser.username ? '@' + normalizeUsername(adminUser.username) : '@admin';
-      const targetClean = normalizeUsername(grantTargetUsername);
       const adminClean = adminUser && adminUser.username ? normalizeUsername(adminUser.username) : '';
+      const adminTag = adminClean ? '@' + adminClean : '@admin';
+      const targetClean = normalizeUsername(grantTargetUsername);
+      const originalText = grantConfirmBtn.textContent;
+
+      grantItemError.classList.remove('show');
+      grantItemError.textContent = '';
 
       if (product === 'balance') {
         const amount = Number(grantAmountInput.value);
@@ -1632,48 +1656,78 @@
         const intAmount = Math.round(amount);
 
         grantConfirmBtn.disabled = true;
-        if (adminClean && targetClean === adminClean) {
-          setBalance(getBalance() + intAmount);
+        grantConfirmBtn.innerHTML = '<span class="spinner small"></span>Выдаём...';
+
+        try {
+          const res = await fetch(GRANT_BALANCE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              admin_username: adminClean,
+              admin_user_id: adminUser && adminUser.id ? adminUser.id : undefined,
+              username: targetClean,
+              amount: intAmount
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Не удалось выдать баланс');
+          }
+
+          if (adminClean && targetClean === adminClean) {
+            setBalance(typeof data.balance === 'number' ? data.balance : getBalance() + intAmount);
+          }
+          addHistory({
+            title: `Выдача баланса: +${intAmount.toLocaleString('ru-RU')} ₽`,
+            amount: intAmount,
+            date: nowStr(),
+            meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
+          });
+
+          grantConfirmBtn.disabled = false;
+          grantConfirmBtn.textContent = originalText;
+          closeGrantItemModal();
+          showPaidOverlay('+' + intAmount.toLocaleString('ru-RU') + ' ₽', `Баланс выдан ${grantTargetUsername}`);
+        } catch (err) {
+          console.error('[Grant balance]', err);
+          grantItemError.textContent = err && err.message ? err.message : 'Ошибка выдачи баланса';
+          grantItemError.classList.add('show');
+          grantConfirmBtn.disabled = false;
+          grantConfirmBtn.textContent = originalText;
         }
-        addHistory({
-          title: `Выдача баланса: +${intAmount.toLocaleString('ru-RU')} ₽`,
-          amount: intAmount,
-          date: nowStr(),
-          meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
-        });
-
-        confirmPurchaseOnBot({
-          user_id: adminUser && adminUser.id ? adminUser.id : undefined,
-          username: grantTargetUsername,
-          item: 'balance',
-          amount: intAmount
-        }).catch((err) => console.error('[Proxy]', err));
-
-        grantConfirmBtn.disabled = false;
-        closeGrantItemModal();
-        showPaidOverlay('+' + intAmount.toLocaleString('ru-RU') + ' ₽', `Баланс выдан ${grantTargetUsername}`);
         return;
       }
 
       const duration = (grantDurationInput.value || '12д').trim();
       grantConfirmBtn.disabled = true;
-      addHistory({
-        title: `Выдача: ${product} ${duration}`,
-        amount: 0,
-        date: nowStr(),
-        meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
-      });
+      grantConfirmBtn.innerHTML = '<span class="spinner small"></span>Выдаём...';
 
-      confirmPurchaseOnBot({
-        user_id: adminUser && adminUser.id ? adminUser.id : undefined,
-        username: grantTargetUsername,
-        item: product,
-        duration: duration
-      }).catch((err) => console.error('[Proxy]', err));
+      try {
+        await confirmPurchaseOnBot({
+          user_id: adminUser && adminUser.id ? adminUser.id : undefined,
+          username: grantTargetUsername,
+          item: product,
+          duration: duration
+        });
 
-      grantConfirmBtn.disabled = false;
-      closeGrantItemModal();
-      showPaidOverlay('Выдано', `${product} ${duration} — ${grantTargetUsername}`);
+        addHistory({
+          title: `Выдача: ${product} ${duration}`,
+          amount: 0,
+          date: nowStr(),
+          meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
+        });
+
+        grantConfirmBtn.disabled = false;
+        grantConfirmBtn.textContent = originalText;
+        closeGrantItemModal();
+        showPaidOverlay('Выдано', `${product} ${duration} — ${grantTargetUsername}`);
+      } catch (err) {
+        console.error('[Grant item]', err);
+        grantItemError.textContent = err && err.message ? err.message : 'Ошибка выдачи товара';
+        grantItemError.classList.add('show');
+        grantConfirmBtn.disabled = false;
+        grantConfirmBtn.textContent = originalText;
+      }
     });
 
     function openBalanceSheet() {
@@ -2185,6 +2239,7 @@
     loadPrices();
     renderUserUI();
     renderHistory();
+    syncBalanceFromServer();
 
     function injectAdminButtonIfNeeded() {
       const allowed = isAdminUser();
