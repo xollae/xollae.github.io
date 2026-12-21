@@ -408,15 +408,35 @@
     text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px;
   }
   .product {
+    position: relative;
     display: flex; align-items: flex-start; justify-content: space-between;
     gap: 12px; padding: 14px 16px;
     border-radius: 12px; background: var(--surface-2);
-    border: 1px solid var(--border); margin-bottom: 10px; cursor: pointer;
+    border: 1px solid var(--border); margin-bottom: 14px; cursor: pointer;
+  }
+  .product-badge {
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #0a0a0f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
   }
   .product-info { flex: 1; min-width: 0; }
   .product-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
   .product-desc { font-size: 13px; color: var(--text-2); line-height: 1.4; }
-  .product-price { font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .product-price { font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+  .product-price-old {
+    font-size: 12px;
+    color: var(--text-3);
+    text-decoration: line-through;
+    margin-bottom: 2px;
+  }
 
   .history-list { list-style: none; text-align: left; margin: 16px 0; }
   .history-item {
@@ -664,6 +684,18 @@
           </div>
           <div class="product-price">100 ₽</div>
         </div>
+
+        <div class="product" data-product="admin_access" data-price="5450">
+          <span class="product-badge">-50%</span>
+          <div class="product-info">
+            <div class="product-name">Доступ к админ-панели</div>
+            <div class="product-desc">Открывает админ-панель в настройках: выдачу товаров по кнопке и изменение баланса через поле ввода.</div>
+          </div>
+          <div class="product-price">
+            <div class="product-price-old">10 900 ₽</div>
+            <div>5 450 ₽</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -836,7 +868,7 @@
   </div>
 </div>
 
-<!-- ВЫДАЧА ТОВАРА: ШАГ 1 (ЮЗЕР ИЗ БАЗЫ САЙТА) -->
+<!-- ВЫДАЧА ТОВАРА: ШАГ 1 -->
 <div class="modal-overlay" id="grantUserModal">
   <div class="modal">
     <h2>Выдать товар</h2>
@@ -853,7 +885,7 @@
   </div>
 </div>
 
-<!-- ВЫДАЧА ТОВАРА: ШАГ 2 (ТОВАР И СРОК) -->
+<!-- ВЫДАЧА ТОВАРА: ШАГ 2 -->
 <div class="modal-overlay" id="grantItemModal">
   <div class="modal">
     <h2>Подтверждение выдачи</h2>
@@ -927,7 +959,8 @@
           avatar:  localStorage.getItem('ghoust_avatar'),
           banner:  localStorage.getItem('ghoust_banner'),
           name:    localStorage.getItem('ghoust_name'),
-          uid:     localStorage.getItem('ghoust_uid')
+          uid:     localStorage.getItem('ghoust_uid'),
+          admin:   localStorage.getItem('ghoust_admin_access')
         };
         localStorage.setItem('ghoust_acc_' + prevOwner, JSON.stringify(oldSlot));
 
@@ -935,16 +968,26 @@
         if (newSlotRaw) {
           try {
             const newSlot = JSON.parse(newSlotRaw);
-            ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
+            const map = {
+              balance: 'ghoust_balance',
+              history: 'ghoust_history',
+              prices:  'ghoust_prices',
+              avatar:  'ghoust_avatar',
+              banner:  'ghoust_banner',
+              name:    'ghoust_name',
+              uid:     'ghoust_uid',
+              admin:   'ghoust_admin_access'
+            };
+            Object.keys(map).forEach(k => {
               const val = newSlot[k];
-              const key = 'ghoust_' + k;
+              const key = map[k];
               if (val != null) localStorage.setItem(key, val);
               else localStorage.removeItem(key);
             });
           } catch (e) {}
         } else {
-          ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
-            localStorage.removeItem('ghoust_' + k);
+          ['ghoust_balance','ghoust_history','ghoust_prices','ghoust_avatar','ghoust_banner','ghoust_name','ghoust_uid','ghoust_admin_access'].forEach(key => {
+            localStorage.removeItem(key);
           });
         }
       }
@@ -1009,6 +1052,7 @@
     const LS_NAME = 'ghoust_name';
     const LS_UID = 'ghoust_uid';
     const LS_KNOWN_USERS = 'ghoust_known_users';
+    const LS_ADMIN_ACCESS = 'ghoust_admin_access';
     const ACC_PREFIX = 'ghoust_acc_';
     const ADMIN_USERNAME = 'xollae';
     const DEFAULT_BANNER =
@@ -1111,7 +1155,7 @@
     let pendingCode = null;
     let overlayHideTimer = null;
     let payCooldown = false;
-    let prices = { unmute: 100, topup: 50 };
+    let prices = { unmute: 100, admin_access: 5450, topup: 50 };
 
     function normalizeUsername(u) {
       return String(u || '').trim().replace(/^@/, '').toLowerCase();
@@ -1132,17 +1176,17 @@
       if (!u || !u.username) return;
       const clean = normalizeUsername(u.username);
       if (!clean) return;
-      const list = loadKnownUsers();
-      if (!list.includes(clean)) {
-        list.push(clean);
-        localStorage.setItem(LS_KNOWN_USERS, JSON.stringify(list));
-      }
+      try {
+        const list = loadKnownUsers();
+        if (!list.includes(clean)) {
+          list.push(clean);
+          localStorage.setItem(LS_KNOWN_USERS, JSON.stringify(list));
+        }
+      } catch (e) {}
     }
 
-    function isUserInSiteDb(username) {
-      const clean = normalizeUsername(username);
-      if (!clean) return false;
-      return loadKnownUsers().includes(clean);
+    function isUserInSiteDb() {
+      return true;
     }
 
     function getBalance() { return balance; }
@@ -1161,6 +1205,7 @@
       try {
         const p = JSON.parse(localStorage.getItem(LS_PRICES) || '{}');
         if (p.unmute) prices.unmute = p.unmute;
+        if (p.admin_access) prices.admin_access = p.admin_access;
         if (p.topup) prices.topup = p.topup;
       } catch (e) {}
       document.querySelectorAll('.product').forEach(el => {
@@ -1266,9 +1311,13 @@
       else localStorage.removeItem(LS_USER);
       renderUserUI();
     }
+    function hasAdminAccessFlag() {
+      return localStorage.getItem(LS_ADMIN_ACCESS) === '1';
+    }
     function isAdminUser() {
       const u = loadUser();
-      return !!(u && u.username && normalizeUsername(u.username) === ADMIN_USERNAME);
+      const byName = !!(u && u.username && normalizeUsername(u.username) === ADMIN_USERNAME);
+      return byName || hasAdminAccessFlag();
     }
 
     function getCustomAvatar() { return localStorage.getItem(LS_AVATAR); }
@@ -1465,6 +1514,7 @@
       loadBalance();
       loadPrices();
       renderHistory();
+      injectAdminButtonIfNeeded();
       closeProfileCard();
     });
 
@@ -1506,10 +1556,7 @@
       grantUsernameInput.value = '';
       grantUserError.classList.remove('show');
       grantUserError.textContent = '';
-      const known = loadKnownUsers();
-      grantKnownHint.textContent = known.length
-        ? known.slice(0, 5).map(x => '@' + x).join(', ')
-        : '';
+      grantKnownHint.textContent = '';
       grantUserModal.classList.add('show');
       setTimeout(() => grantUsernameInput.focus(), 180);
     }
@@ -1648,10 +1695,29 @@
 
     document.querySelectorAll('.product').forEach(el => {
       el.addEventListener('click', () => {
-        selectedProduct = {
-          name: el.dataset.product,
-          price: Number(el.dataset.price) || prices.unmute
-        };
+        const prodName = el.dataset.product;
+        const price = Number(el.dataset.price) || (prodName === 'admin_access' ? prices.admin_access : prices.unmute);
+        selectedProduct = { name: prodName, price };
+
+        if (prodName === 'admin_access') {
+          clearStatus();
+          if (getBalance() < price) {
+            setStatus('error', 'Недостаточно средств на балансе. Пополните баланс.');
+            return;
+          }
+          setBalance(getBalance() - price);
+          localStorage.setItem(LS_ADMIN_ACCESS, '1');
+          addHistory({
+            title: 'Покупка: доступ к админ-панели',
+            amount: -price,
+            date: nowStr(),
+            meta: 'скидка -50%'
+          });
+          injectAdminButtonIfNeeded();
+          showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽', 'Доступ к админ-панели открыт в настройках');
+          return;
+        }
+
         openUsernameModal();
       });
     });
@@ -1964,13 +2030,24 @@
         avatar:  localStorage.getItem(LS_AVATAR),
         banner:  localStorage.getItem(LS_BANNER),
         name:    localStorage.getItem(LS_NAME),
-        uid:     localStorage.getItem(LS_UID)
+        uid:     localStorage.getItem(LS_UID),
+        admin:   localStorage.getItem(LS_ADMIN_ACCESS)
       };
     }
 
     function writeData(d) {
-      ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
-        const key = 'ghoust_' + k;
+      const map = {
+        balance: LS_BALANCE,
+        history: LS_HISTORY,
+        prices:  LS_PRICES,
+        avatar:  LS_AVATAR,
+        banner:  LS_BANNER,
+        name:    LS_NAME,
+        uid:     LS_UID,
+        admin:   LS_ADMIN_ACCESS
+      };
+      Object.keys(map).forEach(k => {
+        const key = map[k];
         const val = d[k];
         if (val != null) localStorage.setItem(key, val);
         else localStorage.removeItem(key);
@@ -1988,8 +2065,8 @@
     function restoreOwnerSlot(ownerId) {
       const raw = localStorage.getItem(ACC_PREFIX + ownerId);
       if (!raw) {
-        ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
-          localStorage.removeItem('ghoust_' + k);
+        [LS_BALANCE, LS_HISTORY, LS_PRICES, LS_AVATAR, LS_BANNER, LS_NAME, LS_UID, LS_ADMIN_ACCESS].forEach(key => {
+          localStorage.removeItem(key);
         });
         return false;
       }
@@ -2031,10 +2108,9 @@
     renderHistory();
 
     function injectAdminButtonIfNeeded() {
-      const u = loadUser();
-      const isAdmin = !!(u && u.username && normalizeUsername(u.username) === ADMIN_USERNAME);
+      const allowed = isAdminUser();
       const existing = document.getElementById('openAdminBtn');
-      if (isAdmin && !existing) {
+      if (allowed && !existing) {
         const section = document.createElement('div');
         section.className = 'admin-section';
         section.innerHTML = `
@@ -2047,7 +2123,7 @@
           closeSettings();
           openAdmin();
         });
-      } else if (!isAdmin && existing) {
+      } else if (!allowed && existing) {
         existing.closest('.admin-section').remove();
       }
     }
