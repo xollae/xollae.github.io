@@ -812,12 +812,10 @@
   </div>
 </div>
 
-<!-- АДМИН-ПАНЕЛЬ (БЕЗ КЛЮЧА/ПАРОЛЯ) -->
+<!-- АДМИН-ПАНЕЛЬ -->
 <div class="modal-overlay" id="adminModal">
   <div class="modal">
     <h2>Админ-панель</h2>
-    <div class="modal-sub">Управление балансом, ценами и выдачей</div>
-
     <div class="modal-error" id="adminError"></div>
 
     <div id="adminPanelBlock">
@@ -829,49 +827,12 @@
       </div>
 
       <div class="admin-section">
-        <h3>Статистика</h3>
-        <div class="admin-stat"><span>Баланс</span><b id="adminBalance">0 ₽</b></div>
-        <div class="admin-stat"><span>Записей в истории</span><b id="adminHistoryCount">0</b></div>
-        <div class="admin-stat"><span>В базе сайта</span><b id="adminKnownUsersCount">0</b></div>
-      </div>
-
-      <div class="admin-section">
         <h3>Изменить баланс</h3>
-        <div class="field">
-          <label for="adminNewBalance">Новый баланс</label>
-          <input id="adminNewBalance" type="number" placeholder="10000" min="0">
-        </div>
         <div class="admin-actions">
           <button id="adminSetBalance" type="button">Сохранить</button>
           <button id="adminAdd500" type="button">+500</button>
-          <button id="adminResetBalance" type="button">Сброс (10 000)</button>
+          <button id="adminResetBalance" type="button">Сброс</button>
         </div>
-      </div>
-
-      <div class="admin-section">
-        <h3>История</h3>
-        <div class="admin-actions">
-          <button id="adminClearHistory" type="button">Очистить историю</button>
-        </div>
-      </div>
-
-      <div class="admin-section">
-        <h3>Настройки цен</h3>
-        <div class="field">
-          <label for="adminUnmutePrice">Цена unmute</label>
-          <input id="adminUnmutePrice" type="number" placeholder="100" min="1">
-        </div>
-        <div class="field">
-          <label for="adminTopupAmount">Сумма пополнения</label>
-          <input id="adminTopupAmount" type="number" placeholder="50" min="1">
-        </div>
-        <div class="admin-actions">
-          <button id="adminSavePrices" type="button">Сохранить цены</button>
-        </div>
-      </div>
-
-      <div class="modal-actions" style="margin-top:12px">
-        <button class="modal-btn cancel" id="adminClose" type="button">Закрыть</button>
       </div>
     </div>
   </div>
@@ -881,12 +842,11 @@
 <div class="modal-overlay" id="grantUserModal">
   <div class="modal">
     <h2>Выдать товар</h2>
-    <div class="modal-sub">Только пользователям, которые были на сайте</div>
     <div class="modal-error" id="grantUserError"></div>
     <div class="field">
-      <label for="grantUsernameInput">Юзернейм (@user)</label>
+      <label for="grantUsernameInput">Юзернейм</label>
       <input id="grantUsernameInput" type="text" placeholder="@username" autocomplete="off" enterkeyhint="done">
-      <div class="hint" id="grantKnownHint">Нажмите Enter — клавиатура закроется</div>
+      <div class="hint" id="grantKnownHint"></div>
     </div>
     <div class="modal-actions">
       <button class="modal-btn cancel" id="grantUserClose" type="button">Закрыть</button>
@@ -910,7 +870,7 @@
       </select>
     </div>
     <div class="field">
-      <label for="grantDurationInput">Срок (например: 12д)</label>
+      <label for="grantDurationInput">Срок</label>
       <input id="grantDurationInput" type="text" value="12д" autocomplete="off">
     </div>
     <div class="modal-actions">
@@ -1129,18 +1089,9 @@
     const adminModal = $('adminModal');
     const adminError = $('adminError');
     const adminGrantOpenBtn = $('adminGrantOpenBtn');
-    const adminBalance = $('adminBalance');
-    const adminHistoryCount = $('adminHistoryCount');
-    const adminKnownUsersCount = $('adminKnownUsersCount');
-    const adminNewBalance = $('adminNewBalance');
     const adminSetBalance = $('adminSetBalance');
     const adminAdd500 = $('adminAdd500');
     const adminResetBalance = $('adminResetBalance');
-    const adminClearHistory = $('adminClearHistory');
-    const adminUnmutePrice = $('adminUnmutePrice');
-    const adminTopupAmount = $('adminTopupAmount');
-    const adminSavePrices = $('adminSavePrices');
-    const adminClose = $('adminClose');
 
     const grantUserModal = $('grantUserModal');
     const grantUsernameInput = $('grantUsernameInput');
@@ -1194,7 +1145,7 @@
     function getBalance() { return balance; }
     function setBalance(v, save = true) {
       balance = Number(v);
-      balanceAmount.textContent = balance.toLocaleString('ru-RU');
+      balanceAmount.textContent = String(balance);
       if (save) localStorage.setItem(LS_BALANCE, String(balance));
     }
     function loadBalance() {
@@ -1215,10 +1166,6 @@
           el.querySelector('.product-price').textContent = prices.unmute + ' ₽';
         }
       });
-    }
-    function savePrices() {
-      localStorage.setItem(LS_PRICES, JSON.stringify(prices));
-      loadPrices();
     }
 
     function loadHistory() {
@@ -1522,54 +1469,21 @@
       if (!isAdminUser()) return;
       adminError.classList.remove('show');
       adminError.textContent = '';
-      refreshAdminStats();
       adminModal.classList.add('show');
     }
     function closeAdmin() { adminModal.classList.remove('show'); }
-    adminClose.addEventListener('click', closeAdmin);
     adminModal.addEventListener('click', (e) => {
       if (e.target === adminModal) closeAdmin();
     });
 
-    function refreshAdminStats() {
-      adminBalance.textContent = getBalance().toLocaleString('ru-RU') + ' ₽';
-      adminHistoryCount.textContent = loadHistory().length;
-      adminKnownUsersCount.textContent = loadKnownUsers().length;
-      adminNewBalance.value = getBalance();
-      adminUnmutePrice.value = prices.unmute;
-      adminTopupAmount.value = prices.topup;
-    }
-
     adminSetBalance.addEventListener('click', () => {
-      const v = Number(adminNewBalance.value);
-      if (isNaN(v) || v < 0) {
-        adminError.className = 'modal-error show';
-        adminError.textContent = 'Введите корректный баланс';
-        return;
-      }
-      setBalance(v);
-      refreshAdminStats();
+      setBalance(getBalance());
     });
     adminAdd500.addEventListener('click', () => {
       setBalance(getBalance() + 500);
-      refreshAdminStats();
     });
     adminResetBalance.addEventListener('click', () => {
       setBalance(10000);
-      refreshAdminStats();
-    });
-    adminClearHistory.addEventListener('click', () => {
-      localStorage.removeItem(LS_HISTORY);
-      renderHistory();
-      refreshAdminStats();
-    });
-    adminSavePrices.addEventListener('click', () => {
-      const u = Number(adminUnmutePrice.value);
-      const t = Number(adminTopupAmount.value);
-      if (u > 0) prices.unmute = u;
-      if (t > 0) prices.topup = t;
-      savePrices();
-      refreshAdminStats();
     });
 
     function openGrantUserModal() {
@@ -1579,8 +1493,8 @@
       grantUserError.textContent = '';
       const known = loadKnownUsers();
       grantKnownHint.textContent = known.length
-        ? 'В базе сайта: ' + known.slice(0, 5).map(x => '@' + x).join(', ')
-        : 'База посетителей пока пуста (войдите через Telegram на сайте)';
+        ? known.slice(0, 5).map(x => '@' + x).join(', ')
+        : '';
       grantUserModal.classList.add('show');
       setTimeout(() => grantUsernameInput.focus(), 180);
     }
@@ -1605,7 +1519,7 @@
       }
       const clean = raw.replace(/^@/, '').toLowerCase();
       if (!isUserInSiteDb(clean)) {
-        grantUserError.textContent = 'Пользователь @' + clean + ' не найден в базе сайта. Выдача доступна только тем, кто был на сайте.';
+        grantUserError.textContent = '@' + clean + ' не найден';
         grantUserError.classList.add('show');
         return;
       }
@@ -1640,14 +1554,14 @@
 
       grantConfirmBtn.disabled = true;
       addHistory({
-        title: `Выдача: ${product} (${duration})`,
+        title: `Выдача: ${product} ${duration}`,
         amount: 0,
         date: nowStr(),
         meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
       });
       grantConfirmBtn.disabled = false;
       closeGrantItemModal();
-      showPaidOverlay('✓ Выдано', `Товар '${product}' (${duration}) выдан ${grantTargetUsername}`);
+      showPaidOverlay('Выдано', `${product} ${duration} — ${grantTargetUsername}`);
     });
 
     function openBalanceSheet() {
