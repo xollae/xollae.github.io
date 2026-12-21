@@ -66,7 +66,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.10);
   }
 
-  /* Карточка профиля без стекла */
   .profile-card {
     position: relative;
     background: #121218;
@@ -220,17 +219,14 @@
     opacity: 1;
   }
 
-  /* Соразмерный баннер с плавным уходом в фон */
   .profile-card-banner {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    min-height: 156px;
-    max-height: 196px;
+    height: 215px;
     margin: 0;
-    background-color: #14141a;
+    background-color: #121218;
     background-size: cover;
-    background-position: center;
+    background-position: center 22%;
     background-repeat: no-repeat;
     overflow: hidden;
   }
@@ -240,8 +236,9 @@
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(18, 18, 24, 0.05) 0%,
-      rgba(18, 18, 24, 0.35) 58%,
+      rgba(18, 18, 24, 0.04) 0%,
+      rgba(18, 18, 24, 0.16) 52%,
+      rgba(18, 18, 24, 0.78) 84%,
       #121218 100%
     );
     pointer-events: none;
@@ -260,12 +257,11 @@
   }
   .profile-card-banner .banner-edit svg { width: 16px; height: 16px; }
 
-  /* Аватарка приподнята на границу баннера */
   .profile-card-avatar-wrap {
     position: relative;
     z-index: 4;
     width: 96px; height: 96px;
-    margin: -62px auto 0;
+    margin: -54px auto 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1270,13 +1266,9 @@
 
     function applyBanner(el, fallbackGradient) {
       const custom = getCustomBanner();
-      if (custom) {
-        el.style.backgroundImage = `url("${custom}")`;
-      } else {
-        el.style.backgroundImage = fallbackGradient;
-      }
+      el.style.backgroundImage = custom ? `url("${custom}")` : fallbackGradient;
       el.style.backgroundSize = 'cover';
-      el.style.backgroundPosition = 'center';
+      el.style.backgroundPosition = 'center 22%';
       el.style.backgroundRepeat = 'no-repeat';
     }
 
