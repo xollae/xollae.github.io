@@ -32,26 +32,6 @@
     --overlay-strong: rgba(0, 0, 0, 0.82);
   }
 
-  body.dark {
-    --bg: #0a0a0f;
-    --surface: rgba(18, 18, 24, 0.72);
-    --surface-2: rgba(26, 26, 34, 0.68);
-    --border: rgba(255, 255, 255, 0.10);
-    --text: #f3f4f6;
-    --text-2: #a1a1aa;
-    --text-3: #71717a;
-    --accent: #f97316;
-    --accent-2: rgba(249, 115, 22, 0.14);
-    --danger: #ff6b6b;
-    --danger-bg: rgba(255, 107, 107, 0.12);
-    --danger-border: rgba(255, 107, 107, 0.35);
-    --ok: #4ade80;
-    --ok-bg: rgba(74, 222, 128, 0.12);
-    --ok-border: rgba(74, 222, 128, 0.35);
-    --overlay: rgba(0, 0, 0, 0.72);
-    --overlay-strong: rgba(0, 0, 0, 0.82);
-  }
-
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background:
@@ -62,7 +42,6 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    transition: background .25s ease, color .25s ease;
   }
 
   button, a, input, textarea, select, .product, .balance, .profile, .menu a {
@@ -116,7 +95,6 @@
 
   header {
     border-bottom: 1px solid var(--border);
-    transition: background .25s ease, border-color .25s ease;
     position: relative;
     z-index: 10;
   }
@@ -186,15 +164,15 @@
     overflow: hidden; flex-shrink: 0;
   }
   .profile-avatar img {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
   }
   .profile-avatar svg,
   .profile-card-avatar svg {
-    width: 100%; height: 100%; display: block;
+    width: 65%; height: 65%; display: block;
   }
   .profile-avatar.guest,
   .profile-card-avatar.guest {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.08);
     color: #f97316;
   }
   .profile-name {
@@ -232,16 +210,19 @@
     opacity: 1;
   }
 
+  /* Поправленный баннер */
   .profile-card-banner {
     position: relative;
-    height: 160px;
+    height: 140px;
     width: 100%;
-    background:
-      radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.95) 0%, rgba(249, 115, 22, 0.25) 45%, transparent 70%),
-      linear-gradient(135deg, #0a0a0f 0%, #1a1210 45%, #f97316 100%);
-    background-size: cover, cover;
-    background-position: center, center;
+    background-color: #14141a;
+    background-image:
+      radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.2) 45%, transparent 72%),
+      linear-gradient(135deg, #0a0a0f 0%, #1a1210 50%, #f97316 100%);
+    background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
+    border-radius: 17px 17px 0 0;
     overflow: hidden;
   }
   .profile-card-banner .banner-edit {
@@ -249,28 +230,36 @@
     width: 34px; height: 34px; border-radius: 50%;
     background: rgba(0,0,0,.55); color: #fff;
     display: flex; align-items: center; justify-content: center;
-    border: none; cursor: pointer; font-size: 14px;
-    z-index: 3;
+    border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer; z-index: 3;
+    transition: background .15s;
+  }
+  .profile-card-banner .banner-edit:hover {
+    background: rgba(0,0,0,.75);
   }
   .profile-card-banner .banner-edit svg { width: 16px; height: 16px; }
 
+  /* Поправленная аватарка в карточке */
   .profile-card-avatar-wrap {
     position: relative;
     z-index: 2;
-    width: 96px; height: 96px;
-    margin: -48px auto 0;
+    width: 92px; height: 92px;
+    margin: -46px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .profile-card-avatar {
-    width: 96px; height: 96px; border-radius: 50%;
+    width: 92px; height: 92px; border-radius: 50%;
     background: #229ED9; color: #fff;
     display: flex; align-items: center; justify-content: center;
-    font-size: 38px; font-weight: 800;
+    font-size: 36px; font-weight: 800;
     overflow: hidden;
     border: 4px solid #14141a;
-    box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(249, 115, 22, 0.4);
   }
   .profile-card-avatar img {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
   }
 
   .profile-card-name {
@@ -330,7 +319,6 @@
     border-radius: 18px;
     padding: 36px 28px;
     text-align: center;
-    transition: background .25s ease, border-color .25s ease;
   }
   .card h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
   .card p.sub { font-size: 15px; color: var(--text-2); margin-bottom: 26px; line-height: 1.5; }
@@ -701,7 +689,6 @@
     <div class="profile-card-username" id="profileCardUsername"></div>
     <div class="profile-card-id" id="profileCardId">UID: #0</div>
     <div class="profile-card-actions" id="profileCardActions">
-      <button id="profileSettingsBtn" type="button">Настройки</button>
       <button id="logoutBtn" type="button" class="danger">Выйти</button>
     </div>
     <div class="profile-card-actions" id="profileCardGuestActions" style="display:none">
@@ -710,7 +697,6 @@
   </div>
 </div>
 
-<input type="file" id="avatarFileInput" accept="image/*" style="display:none">
 <input type="file" id="bannerFileInput" accept="image/*" style="display:none">
 
 <!-- ШАГ 1: ЮЗЕРНЕЙМ -->
@@ -775,19 +761,12 @@
   </div>
 </div>
 
-<!-- НАСТРОЙКИ (ТЕМА) -->
+<!-- НАСТРОЙКИ -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <h2>Настройки</h2>
-    <div class="modal-sub">Смена темы</div>
-
-    <div class="admin-section">
-      <h3>Тема</h3>
-      <div class="admin-actions">
-        <button id="themeLightBtn" type="button">Светлая</button>
-        <button id="themeDarkBtn" type="button">Тёмная (серая)</button>
-      </div>
-    </div>
+    <div class="modal-sub">Параметры приложения</div>
+    <div id="settingsEmptyHint" class="admin-stat"><span>Сервис</span><b>GhoustPay</b></div>
 
     <div class="modal-actions" style="margin-top:10px">
       <button class="modal-btn cancel" id="settingsClose" type="button">Закрыть</button>
@@ -803,46 +782,6 @@
     <div id="tgLoginWrap"></div>
     <div class="modal-actions" style="margin-top:14px">
       <button class="modal-btn cancel" id="loginModalClose" type="button">Закрыть</button>
-    </div>
-  </div>
-</div>
-
-<!-- НАСТРОЙКИ ПРОФИЛЯ -->
-<div class="modal-overlay" id="profileSettingsModal">
-  <div class="modal">
-    <h2>Настройки профиля</h2>
-    <div class="modal-sub">Аватарка, фон, имя</div>
-
-    <div class="admin-section">
-      <h3>Аватарка</h3>
-      <div style="display:flex; align-items:center; gap:12px">
-        <div class="profile-card-avatar" id="psAvatarPreview" style="width:56px;height:56px;font-size:22px;border-width:2px">T</div>
-        <button class="clear-history" id="psAvatarBtn" type="button" style="margin-top:0;flex:1">Выбрать фото</button>
-      </div>
-    </div>
-
-    <div class="admin-section">
-      <h3>Фон профиля</h3>
-      <div class="profile-card-banner" id="psBannerPreview" style="height:100px;border-radius:12px;margin-top:10px"></div>
-      <button class="clear-history" id="psBannerBtn" type="button" style="margin-top:10px">Выбрать фон</button>
-    </div>
-
-    <div class="admin-section">
-      <h3>Имя</h3>
-      <div class="field" style="margin-bottom:0">
-        <input id="psNameInput" type="text" placeholder="Ваше имя" autocomplete="off">
-        <div class="hint">Отображается в карточке профиля</div>
-      </div>
-    </div>
-
-    <div class="admin-section">
-      <h3>ID</h3>
-      <div class="admin-stat"><span>Ваш ID</span><b id="psUserId">—</b></div>
-    </div>
-
-    <div class="modal-actions" style="margin-top:10px">
-      <button class="modal-btn cancel" id="profileSettingsClose" type="button">Закрыть</button>
-      <button class="modal-btn pay" id="profileSettingsSave" type="button">Сохранить</button>
     </div>
   </div>
 </div>
@@ -957,7 +896,6 @@
           balance: localStorage.getItem('ghoust_balance'),
           history: localStorage.getItem('ghoust_history'),
           prices:  localStorage.getItem('ghoust_prices'),
-          theme:   localStorage.getItem('ghoust_theme'),
           avatar:  localStorage.getItem('ghoust_avatar'),
           banner:  localStorage.getItem('ghoust_banner'),
           name:    localStorage.getItem('ghoust_name'),
@@ -969,7 +907,7 @@
         if (newSlotRaw) {
           try {
             const newSlot = JSON.parse(newSlotRaw);
-            ['balance','history','prices','theme','avatar','banner','name','uid'].forEach(k => {
+            ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
               const val = newSlot[k];
               const key = 'ghoust_' + k;
               if (val != null) localStorage.setItem(key, val);
@@ -977,7 +915,7 @@
             });
           } catch (e) {}
         } else {
-          ['balance','history','prices','theme','avatar','banner','name','uid'].forEach(k => {
+          ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
             localStorage.removeItem('ghoust_' + k);
           });
         }
@@ -1023,7 +961,6 @@
 
     const LS_BALANCE = 'ghoust_balance';
     const LS_HISTORY = 'ghoust_history';
-    const LS_THEME = 'ghoust_theme';
     const LS_USER = 'ghoust_user';
     const LS_PRICES = 'ghoust_prices';
     const LS_OWNER = 'ghoust_owner_id';
@@ -1034,7 +971,8 @@
     const ACC_PREFIX = 'ghoust_acc_';
     const ADMIN_PASSWORD = 'admin123';
     const ADMIN_USERNAME = 'xollae';
-    const DEFAULT_BANNER = 'linear-gradient(135deg, #0a0a0f 0%, #1a1210 45%, #f97316 100%)';
+    const DEFAULT_BANNER =
+      'radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.2) 45%, transparent 72%), linear-gradient(135deg, #0a0a0f 0%, #1a1210 50%, #f97316 100%)';
     const GUEST_AVATAR_URL = 'ava1.png';
     const GUEST_AVATAR_SVG = `
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1073,21 +1011,9 @@
     const profileCardGuestActions = $('profileCardGuestActions');
     const loginBtn = $('loginBtn');
     const bannerEditBtn = $('bannerEditBtn');
-    const profileSettingsBtn = $('profileSettingsBtn');
     const logoutBtn = $('logoutBtn');
 
-    const avatarFileInput = $('avatarFileInput');
     const bannerFileInput = $('bannerFileInput');
-
-    const profileSettingsModal = $('profileSettingsModal');
-    const profileSettingsClose = $('profileSettingsClose');
-    const profileSettingsSave = $('profileSettingsSave');
-    const psAvatarPreview = $('psAvatarPreview');
-    const psAvatarBtn = $('psAvatarBtn');
-    const psBannerPreview = $('psBannerPreview');
-    const psBannerBtn = $('psBannerBtn');
-    const psNameInput = $('psNameInput');
-    const psUserId = $('psUserId');
 
     const usernameModal = $('usernameModal');
     const usernameInput = $('usernameInput');
@@ -1112,8 +1038,6 @@
 
     const settingsModal = $('settingsModal');
     const settingsClose = $('settingsClose');
-    const themeLightBtn = $('themeLightBtn');
-    const themeDarkBtn = $('themeDarkBtn');
 
     const loginModal = $('loginModal');
     const loginModalClose = $('loginModalClose');
@@ -1225,17 +1149,7 @@
       renderHistory();
     });
 
-    function applyTheme(dark) {
-      document.body.classList.toggle('dark', dark);
-      localStorage.setItem(LS_THEME, dark ? 'dark' : 'light');
-    }
-    function loadTheme() {
-      const saved = localStorage.getItem(LS_THEME);
-      applyTheme(saved === 'dark');
-    }
     themeBtn.addEventListener('click', () => openSettings());
-    themeLightBtn.addEventListener('click', () => applyTheme(false));
-    themeDarkBtn.addEventListener('click', () => applyTheme(true));
 
     function openSettings() { settingsModal.classList.add('show'); }
     function closeSettings() { settingsModal.classList.remove('show'); }
@@ -1310,6 +1224,15 @@
         img.src = src;
         img.alt = '';
         img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          el.innerHTML = '';
+          if (!user) {
+            el.classList.add('guest');
+            el.innerHTML = GUEST_AVATAR_SVG;
+          } else {
+            el.textContent = fallbackChar;
+          }
+        };
         el.appendChild(img);
       } else if (!user) {
         setGuestAvatar(el);
@@ -1317,12 +1240,19 @@
         el.textContent = fallbackChar;
       }
     }
+
     function applyBanner(el, fallbackGradient) {
       const custom = getCustomBanner();
       if (custom) {
-        el.style.background = 'center/cover no-repeat url(' + custom + ')';
+        el.style.backgroundImage = `url("${custom}")`;
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
+        el.style.backgroundRepeat = 'no-repeat';
       } else {
-        el.style.background = fallbackGradient;
+        el.style.backgroundImage = fallbackGradient;
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
+        el.style.backgroundRepeat = 'no-repeat';
       }
     }
 
@@ -1457,56 +1387,12 @@
       });
     });
 
-    function openProfileSettings() {
-      const u = loadUser();
-      const name = getDisplayName(u);
-      psNameInput.value = (getCustomName() || (u && u.name) || '');
-      const initial = (name || 'T').charAt(0).toUpperCase();
-      setAvatar(psAvatarPreview, u, initial);
-      applyBanner(psBannerPreview, DEFAULT_BANNER);
-      if (psUserId) psUserId.textContent = ensureUid();
-      profileSettingsModal.classList.add('show');
-    }
-    function closeProfileSettings() {
-      profileSettingsModal.classList.remove('show');
-    }
-    profileSettingsBtn.addEventListener('click', () => {
-      closeProfileCard();
-      openProfileSettings();
-    });
-    profileSettingsClose.addEventListener('click', closeProfileSettings);
-    profileSettingsModal.addEventListener('click', (e) => {
-      if (e.target === profileSettingsModal) closeProfileSettings();
-    });
-
-    psAvatarBtn.addEventListener('click', () => {
-      pickImage(avatarFileInput, (dataUrl) => {
-        localStorage.setItem(LS_AVATAR, dataUrl);
-        const u = loadUser();
-        setAvatar(psAvatarPreview, u, 'T');
-      });
-    });
-    psBannerBtn.addEventListener('click', () => {
-      pickImage(bannerFileInput, (dataUrl) => {
-        localStorage.setItem(LS_BANNER, dataUrl);
-        applyBanner(psBannerPreview, DEFAULT_BANNER);
-      });
-    });
-    profileSettingsSave.addEventListener('click', () => {
-      const v = psNameInput.value.trim();
-      if (v) localStorage.setItem(LS_NAME, v);
-      else localStorage.removeItem(LS_NAME);
-      closeProfileSettings();
-      renderUserUI();
-    });
-
     logoutBtn.addEventListener('click', () => {
       if (!loadUser()) return;
       archiveCurrentOwner();
       localStorage.setItem(LS_OWNER, 'guest');
       saveUser(null);
       restoreOwnerSlot('guest');
-      loadTheme();
       loadBalance();
       loadPrices();
       renderHistory();
@@ -1961,7 +1847,6 @@
         balance: localStorage.getItem(LS_BALANCE),
         history: localStorage.getItem(LS_HISTORY),
         prices:  localStorage.getItem(LS_PRICES),
-        theme:   localStorage.getItem(LS_THEME),
         avatar:  localStorage.getItem(LS_AVATAR),
         banner:  localStorage.getItem(LS_BANNER),
         name:    localStorage.getItem(LS_NAME),
@@ -1970,7 +1855,7 @@
     }
 
     function writeData(d) {
-      ['balance','history','prices','theme','avatar','banner','name','uid'].forEach(k => {
+      ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
         const key = 'ghoust_' + k;
         const val = d[k];
         if (val != null) localStorage.setItem(key, val);
@@ -1989,7 +1874,7 @@
     function restoreOwnerSlot(ownerId) {
       const raw = localStorage.getItem(ACC_PREFIX + ownerId);
       if (!raw) {
-        ['balance','history','prices','theme','avatar','banner','name','uid'].forEach(k => {
+        ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
           localStorage.removeItem('ghoust_' + k);
         });
         return false;
@@ -2023,10 +1908,9 @@
       return { changed: true, restored };
     }
 
-    const switchInfo = checkOwnerAndSwitch();
+    checkOwnerAndSwitch();
     ensureUid();
 
-    loadTheme();
     loadBalance();
     loadPrices();
     renderUserUI();
@@ -2044,7 +1928,7 @@
           <button class="clear-history" id="openAdminBtn" type="button">Открыть админ-панель</button>
         `;
         const closeBtn = settingsClose.parentElement;
-        settingsModal.querySelector('.modal').insertBefore(section, closeBtn.parentElement);
+        settingsModal.querySelector('.modal').insertBefore(section, closeBtn);
         document.getElementById('openAdminBtn').addEventListener('click', () => {
           closeSettings();
           openAdmin();
