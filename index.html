@@ -760,13 +760,12 @@
 <!-- ШАГ 1: ЮЗЕРНЕЙМ (ПОКУПКА) -->
 <div class="modal-overlay" id="usernameModal">
   <div class="modal">
-    <h2>unmute</h2>
-    <div class="modal-sub">Шаг 1 из 2 — введите юзернейм</div>
+    <h2 id="usernameModalTitle">Оформление</h2>
+    <div class="modal-sub">Шаг 1 — введите юзернейм и нажмите Enter</div>
     <div class="modal-error" id="usernameError"></div>
     <div class="field">
-      <label for="usernameInput">Юзернейм пользователя</label>
-      <input id="usernameInput" type="text" placeholder="@username" autocomplete="off">
-      <div class="hint">Например: @durov. Нажмите Enter, чтобы продолжить</div>
+      <label for="usernameInput">Юзернейм</label>
+      <input id="usernameInput" type="text" placeholder="@username" autocomplete="off" enterkeyhint="next">
     </div>
     <div class="modal-actions">
       <button class="modal-btn cancel" id="usernameCancel" type="button">Отмена</button>
@@ -775,29 +774,11 @@
   </div>
 </div>
 
-<!-- ШАГ 2: ПРИЧИНА (ПОКУПКА) -->
-<div class="modal-overlay" id="reasonModal">
-  <div class="modal">
-    <h2>unmute</h2>
-    <div class="modal-sub">Шаг 2 из 2 — укажите причину мута</div>
-    <div class="modal-error" id="reasonError"></div>
-    <div class="field">
-      <label for="reasonInput">Последнее сообщение (причина мута)</label>
-      <textarea id="reasonInput" placeholder="Что писал пользователь..."></textarea>
-      <div class="hint">Укажите последнее сообщение перед мутом</div>
-    </div>
-    <div class="modal-actions">
-      <button class="modal-btn cancel" id="reasonBack" type="button">Назад</button>
-      <button class="modal-btn pay" id="reasonPay" type="button">Оплатить 100 ₽</button>
-    </div>
-  </div>
-</div>
-
-<!-- ПОПОЛНЕНИЕ ПО ПОЧТЕ -->
+<!-- ШАГ 2–3: ПОЧТА, КОД И ОПЛАТА -->
 <div class="modal-overlay" id="topupModal">
   <div class="modal">
-    <h2>Пополнить баланс</h2>
-    <div class="modal-sub">Пополнение по почте — +50 ₽</div>
+    <h2 id="topupModalTitle">Пополнить баланс</h2>
+    <div class="modal-sub" id="topupModalSub">Пополнение по почте — +50 ₽</div>
     <div class="modal-error" id="topupError"></div>
     <div class="field">
       <label for="emailInput">Email</label>
@@ -1101,18 +1082,15 @@
     const bannerFileInput = $('bannerFileInput');
 
     const usernameModal = $('usernameModal');
+    const usernameModalTitle = $('usernameModalTitle');
     const usernameInput = $('usernameInput');
     const usernameError = $('usernameError');
     const usernameCancel = $('usernameCancel');
     const usernameNext = $('usernameNext');
 
-    const reasonModal = $('reasonModal');
-    const reasonInput = $('reasonInput');
-    const reasonError = $('reasonError');
-    const reasonBack = $('reasonBack');
-    const reasonPay = $('reasonPay');
-
     const topupModal = $('topupModal');
+    const topupModalTitle = $('topupModalTitle');
+    const topupModalSub = $('topupModalSub');
     const emailInput = $('emailInput');
     const emailCode = $('emailCode');
     const topupError = $('topupError');
@@ -1150,6 +1128,7 @@
 
     let balance = 0;
     let selectedProduct = null;
+    let pendingCheckoutProduct = null;
     let currentUsername = '';
     let grantTargetUsername = '';
     let pendingCode = null;
@@ -1668,7 +1647,12 @@
       }, 400);
     }
     withdrawBtn.addEventListener('click', () => handleSheetAction(withdrawBtn, 'withdraw'));
-    topupBtn.addEventListener('click', () => { closeBalanceSheet(); openTopupModal(); });
+    topupBtn.addEventListener('click', () => {
+      closeBalanceSheet();
+      pendingCheckoutProduct = null;
+      selectedProduct = null;
+      openTopupModal();
+    });
 
     function setStatus(type, html) {
       statusEl.className = 'status ' + type;
@@ -1697,50 +1681,42 @@
       el.addEventListener('click', () => {
         const prodName = el.dataset.product;
         const price = Number(el.dataset.price) || (prodName === 'admin_access' ? prices.admin_access : prices.unmute);
-        selectedProduct = { name: prodName, price };
-
-        if (prodName === 'admin_access') {
-          clearStatus();
-          if (getBalance() < price) {
-            setStatus('error', 'Недостаточно средств на балансе. Пополните баланс.');
-            return;
-          }
-          setBalance(getBalance() - price);
-          localStorage.setItem(LS_ADMIN_ACCESS, '1');
-          addHistory({
-            title: 'Покупка: доступ к админ-панели',
-            amount: -price,
-            date: nowStr(),
-            meta: 'скидка -50%'
-          });
-          injectAdminButtonIfNeeded();
-          showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽', 'Доступ к админ-панели открыт в настройках');
-          return;
-        }
-
-        openUsernameModal();
+        const title = el.querySelector('.product-name') ? el.querySelector('.product-name').textContent.trim() : prodName;
+        selectedProduct = { name: prodName, title, price };
+        pendingCheckoutProduct = selectedProduct;
+        openUsernameModal(title);
       });
     });
 
-    function openUsernameModal() {
+    function openUsernameModal(titleText) {
       currentUsername = '';
       usernameInput.value = '';
       usernameError.classList.remove('show');
       usernameError.textContent = '';
+      usernameModalTitle.textContent = titleText || 'Оформление';
       usernameModal.classList.add('show');
-      setTimeout(() => usernameInput.focus(), 200);
+      setTimeout(() => usernameInput.focus(), 180);
     }
     function closeUsernameModal() { usernameModal.classList.remove('show'); }
 
-    usernameCancel.addEventListener('click', closeUsernameModal);
+    usernameCancel.addEventListener('click', () => {
+      pendingCheckoutProduct = null;
+      selectedProduct = null;
+      closeUsernameModal();
+    });
     usernameModal.addEventListener('click', (e) => {
-      if (e.target === usernameModal) closeUsernameModal();
+      if (e.target === usernameModal) {
+        pendingCheckoutProduct = null;
+        selectedProduct = null;
+        closeUsernameModal();
+      }
     });
 
-    function goToReasonStep() {
+    function goToEmailStep() {
       const username = usernameInput.value.trim();
+      usernameInput.blur();
       if (!username) {
-        usernameError.textContent = 'Введите юзернейм пользователя';
+        usernameError.textContent = 'Введите юзернейм';
         usernameError.classList.add('show');
         usernameInput.focus();
         return;
@@ -1751,32 +1727,13 @@
         usernameInput.focus();
         return;
       }
-      currentUsername = username;
+      currentUsername = '@' + normalizeUsername(username);
       closeUsernameModal();
-      openReasonModal();
+      openTopupModal();
     }
-    usernameNext.addEventListener('click', goToReasonStep);
+    usernameNext.addEventListener('click', goToEmailStep);
     usernameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); goToReasonStep(); }
-    });
-
-    function openReasonModal() {
-      reasonInput.value = '';
-      reasonError.classList.remove('show');
-      reasonError.textContent = '';
-      reasonPay.textContent = 'Оплатить ' + (selectedProduct ? selectedProduct.price : prices.unmute) + ' ₽';
-      reasonModal.classList.add('show');
-      setTimeout(() => reasonInput.focus(), 200);
-    }
-    function closeReasonModal() { reasonModal.classList.remove('show'); }
-
-    reasonBack.addEventListener('click', () => {
-      closeReasonModal();
-      openUsernameModal();
-      usernameInput.value = currentUsername;
-    });
-    reasonModal.addEventListener('click', (e) => {
-      if (e.target === reasonModal) closeReasonModal();
+      if (e.key === 'Enter') { e.preventDefault(); goToEmailStep(); }
     });
 
     function openTopupModal() {
@@ -1789,14 +1746,33 @@
       sendCodeBtn.disabled = false;
       codeHint.textContent = 'Нажмите «Отправить код», чтобы получить письмо';
       pendingCode = null;
+
+      if (pendingCheckoutProduct) {
+        topupModalTitle.textContent = pendingCheckoutProduct.title;
+        topupModalSub.textContent = `${currentUsername} — ${pendingCheckoutProduct.price.toLocaleString('ru-RU')} ₽`;
+        emailPay.textContent = 'Оплатить ' + pendingCheckoutProduct.price.toLocaleString('ru-RU') + ' ₽';
+      } else {
+        topupModalTitle.textContent = 'Пополнить баланс';
+        topupModalSub.textContent = `Пополнение по почте — +${prices.topup} ₽`;
+        emailPay.textContent = `Пополнить +${prices.topup} ₽`;
+      }
+
       topupModal.classList.add('show');
-      setTimeout(() => emailInput.focus(), 200);
+      setTimeout(() => emailInput.focus(), 180);
     }
     function closeTopupModal() { topupModal.classList.remove('show'); }
 
-    topupCancel.addEventListener('click', closeTopupModal);
+    topupCancel.addEventListener('click', () => {
+      pendingCheckoutProduct = null;
+      selectedProduct = null;
+      closeTopupModal();
+    });
     topupModal.addEventListener('click', (e) => {
-      if (e.target === topupModal) closeTopupModal();
+      if (e.target === topupModal) {
+        pendingCheckoutProduct = null;
+        selectedProduct = null;
+        closeTopupModal();
+      }
     });
 
     function isValidEmail(v) {
@@ -1909,6 +1885,39 @@
       emailPay.disabled = true;
       emailPay.innerHTML = '<span class="spinner small"></span>Обработка...';
 
+      if (pendingCheckoutProduct) {
+        const prod = pendingCheckoutProduct;
+        const price = prod.price;
+        if (getBalance() < price) {
+          topupError.className = 'modal-error show';
+          topupError.textContent = 'Недостаточно средств на балансе.';
+          emailPay.disabled = false;
+          emailPay.textContent = original;
+          return;
+        }
+        setTimeout(() => {
+          setBalance(getBalance() - price);
+          if (prod.name === 'admin_access') {
+            localStorage.setItem(LS_ADMIN_ACCESS, '1');
+            injectAdminButtonIfNeeded();
+          }
+          addHistory({
+            title: 'Покупка: ' + prod.title,
+            amount: -price,
+            date: nowStr(),
+            meta: currentUsername + ' · ' + email
+          });
+          pendingCheckoutProduct = null;
+          selectedProduct = null;
+          pendingCode = null;
+          emailPay.disabled = false;
+          emailPay.textContent = original;
+          closeTopupModal();
+          showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽', 'Оплата прошла');
+        }, 600);
+        return;
+      }
+
       setTimeout(() => {
         setBalance(getBalance() + prices.topup);
         addHistory({
@@ -1917,6 +1926,7 @@
           date: nowStr(),
           meta: email
         });
+        pendingCode = null;
         emailPay.disabled = false;
         emailPay.textContent = original;
         closeTopupModal();
@@ -1937,39 +1947,6 @@
         overlayHideTimer = null;
       }, 2500);
     }
-
-    reasonPay.addEventListener('click', () => {
-      if (!selectedProduct || reasonPay.disabled) return;
-      const reason = reasonInput.value.trim();
-      if (!reason) {
-        reasonError.textContent = 'Введите последнее сообщение (причину мута)';
-        reasonError.classList.add('show');
-        reasonInput.focus();
-        return;
-      }
-      const price = selectedProduct.price;
-      if (getBalance() < price) {
-        reasonError.textContent = 'Недостаточно средств на балансе. Пополните баланс.';
-        reasonError.classList.add('show');
-        return;
-      }
-      const original = reasonPay.textContent;
-      reasonPay.disabled = true;
-      reasonPay.innerHTML = '<span class="spinner small"></span>Обработка...';
-      setTimeout(() => {
-        setBalance(getBalance() - price);
-        addHistory({
-          title: 'Покупка: ' + selectedProduct.name,
-          amount: -price,
-          date: nowStr(),
-          meta: currentUsername + ' · ' + reason.slice(0, 40)
-        });
-        reasonPay.disabled = false;
-        reasonPay.textContent = original;
-        closeReasonModal();
-        showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽');
-      }, 600);
-    });
 
     function startPayment() {
       if (payCooldown) return;
