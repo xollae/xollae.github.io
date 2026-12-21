@@ -828,10 +828,8 @@
 
       <div class="admin-section">
         <h3>Изменить баланс</h3>
-        <div class="admin-actions">
-          <button id="adminSetBalance" type="button">Сохранить</button>
-          <button id="adminAdd500" type="button">+500</button>
-          <button id="adminResetBalance" type="button">Сброс</button>
+        <div class="field">
+          <input id="adminNewBalance" type="number" placeholder="10000" min="0" enterkeyhint="done">
         </div>
       </div>
     </div>
@@ -915,6 +913,8 @@
   window.onTelegramAuth = function (user) {
     if (!user) return;
 
+    const cleanUsername = user.username ? String(user.username).replace(/^@/, '').toLowerCase() : '';
+
     try {
       const newOwner = String(user.id);
       const prevOwner = localStorage.getItem('ghoust_owner_id');
@@ -958,7 +958,7 @@
       first_name: user.first_name || '',
       last_name: user.last_name || '',
       name: name,
-      username: user.username || '',
+      username: cleanUsername,
       photo: user.photo_url || '',
       auth_date: user.auth_date,
       hash: user.hash
@@ -966,13 +966,11 @@
     localStorage.setItem('ghoust_user', JSON.stringify(data));
     if (data.photo) localStorage.setItem('ghoust_avatar', data.photo);
 
-    if (data.username) {
+    if (cleanUsername) {
       try {
-        const raw = localStorage.getItem('ghoust_known_users') || '[]';
-        const list = JSON.parse(raw);
-        const clean = String(data.username).replace(/^@/, '').toLowerCase();
-        if (!list.includes(clean)) {
-          list.push(clean);
+        const list = JSON.parse(localStorage.getItem('ghoust_known_users') || '[]');
+        if (Array.isArray(list) && !list.includes(cleanUsername)) {
+          list.push(cleanUsername);
           localStorage.setItem('ghoust_known_users', JSON.stringify(list));
         }
       } catch (e) {}
@@ -1089,9 +1087,7 @@
     const adminModal = $('adminModal');
     const adminError = $('adminError');
     const adminGrantOpenBtn = $('adminGrantOpenBtn');
-    const adminSetBalance = $('adminSetBalance');
-    const adminAdd500 = $('adminAdd500');
-    const adminResetBalance = $('adminResetBalance');
+    const adminNewBalance = $('adminNewBalance');
 
     const grantUserModal = $('grantUserModal');
     const grantUsernameInput = $('grantUsernameInput');
@@ -1117,10 +1113,15 @@
     let payCooldown = false;
     let prices = { unmute: 100, topup: 50 };
 
+    function normalizeUsername(u) {
+      return String(u || '').trim().replace(/^@/, '').toLowerCase();
+    }
+
     function loadKnownUsers() {
       try {
         const list = JSON.parse(localStorage.getItem(LS_KNOWN_USERS) || '[]');
-        return Array.isArray(list) ? list : [];
+        if (!Array.isArray(list)) return [];
+        return list.map(normalizeUsername).filter(Boolean);
       } catch (e) {
         return [];
       }
@@ -1129,7 +1130,8 @@
     function registerCurrentUserInDb() {
       const u = loadUser();
       if (!u || !u.username) return;
-      const clean = String(u.username).replace(/^@/, '').toLowerCase();
+      const clean = normalizeUsername(u.username);
+      if (!clean) return;
       const list = loadKnownUsers();
       if (!list.includes(clean)) {
         list.push(clean);
@@ -1138,7 +1140,8 @@
     }
 
     function isUserInSiteDb(username) {
-      const clean = String(username || '').replace(/^@/, '').toLowerCase();
+      const clean = normalizeUsername(username);
+      if (!clean) return false;
       return loadKnownUsers().includes(clean);
     }
 
@@ -1265,7 +1268,7 @@
     }
     function isAdminUser() {
       const u = loadUser();
-      return !!(u && u.username && u.username.toLowerCase() === ADMIN_USERNAME);
+      return !!(u && u.username && normalizeUsername(u.username) === ADMIN_USERNAME);
     }
 
     function getCustomAvatar() { return localStorage.getItem(LS_AVATAR); }
@@ -1469,6 +1472,7 @@
       if (!isAdminUser()) return;
       adminError.classList.remove('show');
       adminError.textContent = '';
+      adminNewBalance.value = String(getBalance());
       adminModal.classList.add('show');
     }
     function closeAdmin() { adminModal.classList.remove('show'); }
@@ -1476,14 +1480,25 @@
       if (e.target === adminModal) closeAdmin();
     });
 
-    adminSetBalance.addEventListener('click', () => {
-      setBalance(getBalance());
-    });
-    adminAdd500.addEventListener('click', () => {
-      setBalance(getBalance() + 500);
-    });
-    adminResetBalance.addEventListener('click', () => {
-      setBalance(10000);
+    function applyAdminBalanceInput() {
+      const v = Number(adminNewBalance.value);
+      if (isNaN(v) || v < 0) {
+        adminError.className = 'modal-error show';
+        adminError.textContent = 'Введите корректную сумму';
+        return;
+      }
+      adminError.classList.remove('show');
+      adminError.textContent = '';
+      setBalance(v);
+    }
+
+    adminNewBalance.addEventListener('change', applyAdminBalanceInput);
+    adminNewBalance.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        adminNewBalance.blur();
+        applyAdminBalanceInput();
+      }
     });
 
     function openGrantUserModal() {
@@ -1517,7 +1532,7 @@
         grantUserError.classList.add('show');
         return;
       }
-      const clean = raw.replace(/^@/, '').toLowerCase();
+      const clean = normalizeUsername(raw);
       if (!isUserInSiteDb(clean)) {
         grantUserError.textContent = '@' + clean + ' не найден';
         grantUserError.classList.add('show');
@@ -1550,7 +1565,7 @@
       const product = grantProductSelect.value;
       const duration = (grantDurationInput.value || '12д').trim();
       const adminUser = loadUser();
-      const adminTag = adminUser && adminUser.username ? '@' + adminUser.username : '@admin';
+      const adminTag = adminUser && adminUser.username ? '@' + normalizeUsername(adminUser.username) : '@admin';
 
       grantConfirmBtn.disabled = true;
       addHistory({
@@ -2017,7 +2032,7 @@
 
     function injectAdminButtonIfNeeded() {
       const u = loadUser();
-      const isAdmin = !!(u && u.username && u.username.toLowerCase() === ADMIN_USERNAME);
+      const isAdmin = !!(u && u.username && normalizeUsername(u.username) === ADMIN_USERNAME);
       const existing = document.getElementById('openAdminBtn');
       if (isAdmin && !existing) {
         const section = document.createElement('div');
