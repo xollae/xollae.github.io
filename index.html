@@ -14,8 +14,8 @@
 
   :root {
     --bg: #0a0a0f;
-    --surface: rgba(18, 18, 24, 0.72);
-    --surface-2: rgba(26, 26, 34, 0.68);
+    --surface: #121218;
+    --surface-2: #1a1a22;
     --border: rgba(255, 255, 255, 0.10);
     --text: #f3f4f6;
     --text-2: #a1a1aa;
@@ -56,7 +56,6 @@
   header,
   .card,
   .modal,
-  .profile-card,
   .balance-sheet {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
     backdrop-filter: blur(18px) saturate(140%);
@@ -67,14 +66,20 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.10);
   }
 
-  .card,
-  .modal,
+  /* Карточка профиля без стекла */
   .profile-card {
+    position: relative;
+    background: #121218;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+  }
+
+  .card,
+  .modal {
     position: relative;
   }
   .card::before,
-  .modal::before,
-  .profile-card::before {
+  .modal::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -149,7 +154,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Ровная круглая аватарка в шапке */
   .profile {
     display: flex; align-items: center; gap: 8px;
     background: var(--surface-2);
@@ -158,9 +162,7 @@
     cursor: pointer; user-select: none;
     height: 42px;
   }
-  .profile.has-name {
-    padding: 3px 12px 3px 3px;
-  }
+  .profile.has-name { padding: 3px 12px 3px 3px; }
   .profile-avatar {
     width: 36px; height: 36px; border-radius: 50%;
     background: #229ED9; color: #fff;
@@ -190,70 +192,80 @@
 
   .profile-card-overlay {
     position: fixed; inset: 0;
-    background: rgba(10, 20, 40, 0);
+    background: rgba(0, 0, 0, 0);
     display: flex; align-items: flex-start; justify-content: flex-end;
     z-index: 1150; opacity: 0; pointer-events: none;
     transition: background .2s ease, opacity .2s ease;
     padding: 72px 16px 0;
   }
   .profile-card-overlay.show {
-    background: rgba(0, 0, 0, .55);
+    background: rgba(0, 0, 0, .65);
     opacity: 1; pointer-events: auto;
   }
   .profile-card {
-    border-radius: 18px;
-    width: 340px;
+    border-radius: 20px;
+    width: 344px;
     max-width: 100%;
     max-height: calc(100vh - 88px);
     overflow-y: auto;
     overflow-x: hidden;
     text-align: center;
     padding: 0;
-    transform: translateY(-10px) scale(.96);
+    transform: translateY(-10px) scale(.97);
     opacity: 0;
     transition: transform .22s ease, opacity .2s ease;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, .65);
   }
   .profile-card-overlay.show .profile-card {
     transform: translateY(0) scale(1);
     opacity: 1;
   }
 
-  /* Баннер во всю ширину карточки */
+  /* Соразмерный баннер с плавным уходом в фон */
   .profile-card-banner {
     position: relative;
     width: 100%;
-    height: 190px;
+    aspect-ratio: 16 / 9;
+    min-height: 156px;
+    max-height: 196px;
     margin: 0;
-    border-radius: 0;
     background-color: #14141a;
-    background-image:
-      radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.2) 45%, transparent 72%),
-      linear-gradient(135deg, #0a0a0f 0%, #1a1210 50%, #f97316 100%);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     overflow: hidden;
   }
+  .profile-card-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(18, 18, 24, 0.05) 0%,
+      rgba(18, 18, 24, 0.35) 58%,
+      #121218 100%
+    );
+    pointer-events: none;
+  }
   .profile-card-banner .banner-edit {
     position: absolute; top: 12px; right: 12px;
     width: 36px; height: 36px; border-radius: 50%;
-    background: rgba(0,0,0,.58); color: #fff;
+    background: rgba(10, 10, 15, .68); color: #fff;
     display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.18);
     cursor: pointer; z-index: 6;
     transition: background .15s;
   }
   .profile-card-banner .banner-edit:hover {
-    background: rgba(0,0,0,.8);
+    background: rgba(10, 10, 15, .9);
   }
   .profile-card-banner .banner-edit svg { width: 16px; height: 16px; }
 
+  /* Аватарка приподнята на границу баннера */
   .profile-card-avatar-wrap {
     position: relative;
     z-index: 4;
     width: 96px; height: 96px;
-    margin: -48px auto 0;
+    margin: -62px auto 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -265,7 +277,7 @@
     font-size: 36px; font-weight: 800;
     overflow: hidden;
     border: 4px solid #121218;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
   }
   .profile-card-avatar img {
     width: 100%; height: 100%;
@@ -275,13 +287,12 @@
 
   .profile-card-name {
     font-size: 17px; font-weight: 800; color: var(--text);
-    max-width: 290px; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; margin: 12px auto 0;
+    max-width: 296px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; margin: 10px auto 0;
   }
   .profile-card-username {
     font-size: 13px; color: var(--text-2); margin-top: 2px;
   }
-  /* Обычный текст UID без оранжевой плашки */
   .profile-card-id {
     display: block;
     font-size: 12px; font-weight: 700; color: var(--text-3);
@@ -949,6 +960,7 @@
       hash: user.hash
     };
     localStorage.setItem('ghoust_user', JSON.stringify(data));
+    if (data.photo) localStorage.setItem('ghoust_avatar', data.photo);
     if (typeof window.__renderUserUI === 'function') window.__renderUserUI();
 
     const lm = document.getElementById('loginModal');
@@ -987,6 +999,7 @@
     const DEFAULT_BANNER =
       'radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.2) 45%, transparent 72%), linear-gradient(135deg, #0a0a0f 0%, #1a1210 50%, #f97316 100%)';
     const GUEST_AVATAR_URL = 'ava1.png';
+    const DEFAULT_TG_AVATAR_URL = '';
     const GUEST_AVATAR_SVG = `
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <circle cx="50" cy="32" r="22" fill="currentColor"/>
@@ -1181,7 +1194,7 @@
       script.setAttribute('data-size', 'large');
       script.setAttribute('data-onauth', 'onTelegramAuth(user)');
       script.setAttribute('data-request-access', 'write');
-      script.setAttribute('data-userpic', 'false');
+      script.setAttribute('data-userpic', 'true');
       tgLoginWrap.appendChild(script);
     }
 
@@ -1230,8 +1243,9 @@
     function setAvatar(el, user, fallbackChar) {
       el.innerHTML = '';
       el.classList.remove('guest');
+      const tgPhoto = user && user.photo && /^https?:\/\//.test(user.photo) ? user.photo : '';
       const custom = getCustomAvatar();
-      const src = custom || (user && user.photo && /^https:\/\//.test(user.photo) ? user.photo : '');
+      const src = tgPhoto || custom || DEFAULT_TG_AVATAR_URL;
       if (src) {
         const img = document.createElement('img');
         img.src = src;
@@ -1258,15 +1272,12 @@
       const custom = getCustomBanner();
       if (custom) {
         el.style.backgroundImage = `url("${custom}")`;
-        el.style.backgroundSize = 'cover';
-        el.style.backgroundPosition = 'center';
-        el.style.backgroundRepeat = 'no-repeat';
       } else {
         el.style.backgroundImage = fallbackGradient;
-        el.style.backgroundSize = 'cover';
-        el.style.backgroundPosition = 'center';
-        el.style.backgroundRepeat = 'no-repeat';
       }
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+      el.style.backgroundRepeat = 'no-repeat';
     }
 
     function getDisplayName(user) {
