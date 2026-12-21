@@ -91,6 +91,7 @@
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
+    z-index: 5;
   }
 
   header {
@@ -148,23 +149,30 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Ровная круглая аватарка в шапке */
   .profile {
     display: flex; align-items: center; gap: 8px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    padding: 4px 12px 4px 4px; border-radius: 999px;
+    padding: 3px; border-radius: 999px;
     cursor: pointer; user-select: none;
-    min-height: 40px;
+    height: 42px;
+  }
+  .profile.has-name {
+    padding: 3px 12px 3px 3px;
   }
   .profile-avatar {
-    width: 30px; height: 30px; border-radius: 50%;
+    width: 36px; height: 36px; border-radius: 50%;
     background: #229ED9; color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 14px; font-weight: 800;
     overflow: hidden; flex-shrink: 0;
+    padding: 0;
   }
   .profile-avatar img {
-    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display: block; border-radius: 50%;
   }
   .profile-avatar svg,
   .profile-card-avatar svg {
@@ -186,35 +194,38 @@
     display: flex; align-items: flex-start; justify-content: flex-end;
     z-index: 1150; opacity: 0; pointer-events: none;
     transition: background .2s ease, opacity .2s ease;
-    padding: 72px 20px 0;
+    padding: 72px 16px 0;
   }
   .profile-card-overlay.show {
-    background: rgba(0, 0, 0, .45);
+    background: rgba(0, 0, 0, .55);
     opacity: 1; pointer-events: auto;
   }
   .profile-card {
     border-radius: 18px;
-    width: 320px;
+    width: 340px;
     max-width: 100%;
-    max-height: calc(100vh - 90px);
+    max-height: calc(100vh - 88px);
     overflow-y: auto;
     overflow-x: hidden;
     text-align: center;
+    padding: 0;
     transform: translateY(-10px) scale(.96);
     opacity: 0;
     transition: transform .22s ease, opacity .2s ease;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .65);
   }
   .profile-card-overlay.show .profile-card {
     transform: translateY(0) scale(1);
     opacity: 1;
   }
 
-  /* Поправленный баннер */
+  /* Баннер во всю ширину карточки */
   .profile-card-banner {
     position: relative;
-    height: 140px;
     width: 100%;
+    height: 190px;
+    margin: 0;
+    border-radius: 0;
     background-color: #14141a;
     background-image:
       radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.2) 45%, transparent 72%),
@@ -222,60 +233,61 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    border-radius: 17px 17px 0 0;
     overflow: hidden;
   }
   .profile-card-banner .banner-edit {
-    position: absolute; top: 10px; right: 10px;
-    width: 34px; height: 34px; border-radius: 50%;
-    background: rgba(0,0,0,.55); color: #fff;
+    position: absolute; top: 12px; right: 12px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(0,0,0,.58); color: #fff;
     display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(255,255,255,0.18);
-    cursor: pointer; z-index: 3;
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer; z-index: 6;
     transition: background .15s;
   }
   .profile-card-banner .banner-edit:hover {
-    background: rgba(0,0,0,.75);
+    background: rgba(0,0,0,.8);
   }
   .profile-card-banner .banner-edit svg { width: 16px; height: 16px; }
 
-  /* Поправленная аватарка в карточке */
   .profile-card-avatar-wrap {
     position: relative;
-    z-index: 2;
-    width: 92px; height: 92px;
-    margin: -46px auto 0;
+    z-index: 4;
+    width: 96px; height: 96px;
+    margin: -48px auto 0;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .profile-card-avatar {
-    width: 92px; height: 92px; border-radius: 50%;
+    width: 96px; height: 96px; border-radius: 50%;
     background: #229ED9; color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 36px; font-weight: 800;
     overflow: hidden;
-    border: 4px solid #14141a;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(249, 115, 22, 0.4);
+    border: 4px solid #121218;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
   }
   .profile-card-avatar img {
-    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display: block; border-radius: 50%;
   }
 
   .profile-card-name {
     font-size: 17px; font-weight: 800; color: var(--text);
-    max-width: 260px; overflow: hidden; text-overflow: ellipsis;
+    max-width: 290px; overflow: hidden; text-overflow: ellipsis;
     white-space: nowrap; margin: 12px auto 0;
   }
   .profile-card-username {
     font-size: 13px; color: var(--text-2); margin-top: 2px;
   }
+  /* Обычный текст UID без оранжевой плашки */
   .profile-card-id {
-    display: inline-block;
-    font-size: 12px; font-weight: 800; color: #f97316;
-    background: rgba(249, 115, 22, 0.14);
-    padding: 4px 12px; border-radius: 999px;
-    margin-top: 10px;
+    display: block;
+    font-size: 12px; font-weight: 700; color: var(--text-3);
+    background: none;
+    padding: 0;
+    margin-top: 6px;
     font-variant-numeric: tabular-nums;
   }
   .profile-card-actions {
@@ -283,7 +295,7 @@
     padding: 16px 16px 18px;
   }
   .profile-card-actions button {
-    flex: 1; padding: 11px; border-radius: 10px;
+    flex: 1; padding: 12px; border-radius: 10px;
     font-size: 13px; font-weight: 700; cursor: pointer;
     border: 1px solid var(--border);
     background: var(--surface-2); color: var(--text);
@@ -578,6 +590,7 @@
     .logo { font-size: 18px; }
     .menu a { padding: 6px 8px; font-size: 13px; }
     .profile-name { display: none; }
+    .profile.has-name { padding: 3px; }
     .profile-card { width: 100%; }
   }
 </style>
@@ -766,7 +779,7 @@
   <div class="modal">
     <h2>Настройки</h2>
     <div class="modal-sub">Параметры приложения</div>
-    <div id="settingsEmptyHint" class="admin-stat"><span>Сервис</span><b>GhoustPay</b></div>
+    <div class="admin-stat"><span>Сервис</span><b>GhoustPay</b></div>
 
     <div class="modal-actions" style="margin-top:10px">
       <button class="modal-btn cancel" id="settingsClose" type="button">Закрыть</button>
@@ -1269,9 +1282,11 @@
         const initial = (name || 'T').charAt(0).toUpperCase();
         setAvatar(profileAvatar, u, initial);
         profileName.textContent = name;
+        profileBtn.classList.add('has-name');
       } else {
         setGuestAvatar(profileAvatar);
         profileName.textContent = 'Войти';
+        profileBtn.classList.add('has-name');
       }
     }
     window.__renderUserUI = renderUserUI;
