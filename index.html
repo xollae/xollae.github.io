@@ -13,3 +13,1965 @@
   }
 
   :root {
+    --bg: #0a0a0f;
+    --surface: #121218;
+    --surface-2: #1a1a22;
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #f3f4f6;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --accent: #f97316;
+    --accent-2: rgba(249, 115, 22, 0.14);
+    --danger: #ff6b6b;
+    --danger-bg: rgba(255, 107, 107, 0.12);
+    --danger-border: rgba(255, 107, 107, 0.35);
+    --ok: #4ade80;
+    --ok-bg: rgba(74, 222, 128, 0.12);
+    --ok-border: rgba(74, 222, 128, 0.35);
+    --overlay: rgba(0, 0, 0, 0.72);
+    --overlay-strong: rgba(0, 0, 0, 0.82);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 15% 85%, rgba(249, 115, 22, 0.10), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.08), transparent 40%),
+      #0a0a0f;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, a, input, textarea, select, .product, .balance, .profile, .menu a {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  button:focus, a:focus, input:focus, textarea:focus, select:focus { outline: none; }
+  button:focus-visible, a:focus-visible { outline: none; }
+  button::-moz-focus-inner { border: 0; }
+  a { -webkit-user-drag: none; }
+
+  header,
+  .card,
+  .modal,
+  .balance-sheet {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+
+  .profile-card {
+    position: relative;
+    background: #121218;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+  }
+
+  .card,
+  .modal {
+    position: relative;
+  }
+  .card::before,
+  .modal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      155deg,
+      rgba(249, 115, 22, 0.55) 0%,
+      rgba(249, 115, 22, 0.12) 35%,
+      rgba(255, 255, 255, 0.06) 65%,
+      rgba(249, 115, 22, 0.35) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 10;
+  }
+  .nav {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+  .theme-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    background: rgba(249, 115, 22, 0.12);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #f97316; flex-shrink: 0;
+    transition: background .2s, transform .15s;
+  }
+  .theme-btn:hover { background: rgba(249, 115, 22, 0.22); }
+  .theme-btn:active { transform: scale(.94); }
+  .theme-btn svg { width: 22px; height: 22px; animation: gear-spin 8s linear infinite; }
+  @keyframes gear-spin { to { transform: rotate(360deg); } }
+
+  .logo { font-size: 20px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .logo span { color: var(--text); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+  .balance {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(249, 115, 22, 0.10);
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    padding: 6px 14px 6px 6px; border-radius: 999px;
+    user-select: none; cursor: pointer;
+  }
+  .balance-circle {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #0a0a0f;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800;
+  }
+  .balance-amount {
+    font-size: 15px; font-weight: 800; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .profile {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 3px; border-radius: 999px;
+    cursor: pointer; user-select: none;
+    height: 42px;
+  }
+  .profile.has-name { padding: 3px 12px 3px 3px; }
+  .profile-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #229ED9; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+    overflow: hidden; flex-shrink: 0;
+    padding: 0;
+  }
+  .profile-avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display: block; border-radius: 50%;
+  }
+  .profile-avatar svg,
+  .profile-card-avatar svg {
+    width: 65%; height: 65%; display: block;
+  }
+  .profile-avatar.guest,
+  .profile-card-avatar.guest {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f97316;
+  }
+  .profile-name {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .profile-card-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0);
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    z-index: 1150; opacity: 0; pointer-events: none;
+    transition: background .2s ease, opacity .2s ease;
+    padding: 72px 16px 0;
+  }
+  .profile-card-overlay.show {
+    background: rgba(0, 0, 0, .65);
+    opacity: 1; pointer-events: auto;
+  }
+  .profile-card {
+    border-radius: 20px;
+    width: 344px;
+    max-width: 100%;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    text-align: center;
+    padding: 0;
+    transform: translateY(-10px) scale(.97);
+    opacity: 0;
+    transition: transform .22s ease, opacity .2s ease;
+  }
+  .profile-card-overlay.show .profile-card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  .profile-card-banner {
+    position: relative;
+    width: 100%;
+    height: 215px;
+    margin: 0;
+    background-color: #121218;
+    background-size: cover;
+    background-position: center 22%;
+    background-repeat: no-repeat;
+    overflow: hidden;
+  }
+  .profile-card-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(18, 18, 24, 0.04) 0%,
+      rgba(18, 18, 24, 0.16) 52%,
+      rgba(18, 18, 24, 0.78) 84%,
+      #121218 100%
+    );
+    pointer-events: none;
+  }
+  .profile-card-banner .banner-edit {
+    position: absolute; top: 12px; right: 12px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(10, 10, 15, .68); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer; z-index: 6;
+    transition: background .15s;
+  }
+  .profile-card-banner .banner-edit:hover {
+    background: rgba(10, 10, 15, .9);
+  }
+  .profile-card-banner .banner-edit svg { width: 16px; height: 16px; }
+
+  .profile-card-avatar-wrap {
+    position: relative;
+    z-index: 4;
+    width: 96px; height: 96px;
+    margin: -54px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .profile-card-avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: #229ED9; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 800;
+    overflow: hidden;
+    border: 4px solid #121218;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  }
+  .profile-card-avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display: block; border-radius: 50%;
+  }
+
+  .profile-card-name {
+    font-size: 17px; font-weight: 800; color: var(--text);
+    max-width: 296px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; margin: 10px auto 0;
+  }
+  .profile-card-username {
+    font-size: 13px; color: var(--text-2); margin-top: 2px;
+  }
+  .profile-card-id {
+    display: block;
+    font-size: 12px; font-weight: 700; color: var(--text-3);
+    background: none;
+    padding: 0;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .profile-card-actions {
+    display: flex; gap: 8px;
+    padding: 16px 16px 18px;
+  }
+  .profile-card-actions button {
+    flex: 1; padding: 12px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+  }
+  .profile-card-actions button.danger { color: var(--danger); }
+  .profile-card-actions button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Убираем торчащую аватарку в окне входа */
+  #loginModal .profile-avatar,
+  #loginModal .profile-card-avatar,
+  #loginModal .profile-card-avatar-wrap {
+    display: none;
+  }
+
+  #tgLoginWrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 8px;
+  }
+
+  .menu { display: flex; gap: 6px; list-style: none; }
+  .menu a {
+    text-decoration: none; color: var(--text-2);
+    font-size: 14px; font-weight: 600;
+    padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; user-select: none;
+  }
+  .menu a.active {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #0a0a0f;
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.30);
+  }
+
+  main { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 40px 20px; }
+
+  .card {
+    width: 100%; max-width: 440px;
+    border-radius: 18px;
+    padding: 36px 28px;
+    text-align: center;
+  }
+  .card h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+  .card p.sub { font-size: 15px; color: var(--text-2); margin-bottom: 26px; line-height: 1.5; }
+
+  .amount {
+    display: inline-block; background: var(--accent-2); color: var(--accent);
+    font-size: 14px; font-weight: 700;
+    padding: 8px 18px; border-radius: 999px;
+    margin-bottom: 24px;
+  }
+
+  .pay-btn {
+    width: 100%; padding: 16px;
+    border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #0a0a0f;
+    font-size: 17px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 0 24px rgba(249, 115, 22, 0.25);
+  }
+  .pay-btn:hover { box-shadow: 0 0 36px rgba(249, 115, 22, 0.40); }
+  .pay-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(10,10,15,.3);
+    border-top-color: #0a0a0f;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: inline-block; flex-shrink: 0;
+  }
+  .spinner.dark { border-color: rgba(249,115,22,.25); border-top-color: #f97316; }
+  .spinner.small { width: 14px; height: 14px; border-width: 2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status { display: none; margin-bottom: 14px; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+  .status.error { display: block; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+  .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+
+  .back-btn {
+    width: 100%; margin-top: 12px; padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(249, 115, 22, 0.55);
+    background: transparent; color: #f97316;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .info-list { list-style: none; text-align: left; margin: 20px 0; }
+  .info-list li {
+    padding: 12px 14px; border-radius: 10px; background: var(--surface-2);
+    margin-bottom: 8px; font-size: 14px; color: var(--text-2);
+  }
+  .info-list li b { color: var(--text); }
+
+  .products { margin-top: 28px; text-align: left; }
+  .products-title {
+    font-size: 13px; font-weight: 700; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px;
+  }
+  .product {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; padding: 14px 16px;
+    border-radius: 12px; background: var(--surface-2);
+    border: 1px solid var(--border); margin-bottom: 10px; cursor: pointer;
+  }
+  .product-info { flex: 1; min-width: 0; }
+  .product-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .product-desc { font-size: 13px; color: var(--text-2); line-height: 1.4; }
+  .product-price { font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .history-list { list-style: none; text-align: left; margin: 16px 0; }
+  .history-item {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 12px 14px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .history-info { flex: 1; min-width: 0; }
+  .history-title { font-size: 14px; font-weight: 800; color: var(--text); }
+  .history-meta { font-size: 12px; color: var(--text-3); margin-top: 2px; word-break: break-word; }
+  .history-amount { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .history-amount.minus { color: var(--danger); }
+  .history-amount.plus { color: var(--ok); }
+  .history-empty { font-size: 14px; color: var(--text-2); padding: 14px; text-align: center; }
+  .clear-history {
+    width: 100%; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-2); font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10, 20, 40, 0);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1200; opacity: 0; pointer-events: none;
+    transition: background .2s ease, opacity .2s ease; padding: 20px;
+  }
+  .modal-overlay.show { background: var(--overlay); opacity: 1; pointer-events: auto; }
+
+  .modal {
+    width: 100%; max-width: 420px;
+    border-radius: 18px;
+    padding: 28px 24px;
+    transform: translateY(16px) scale(.97); opacity: 0;
+    transition: transform .25s ease, opacity .2s ease;
+    text-align: left; max-height: 86vh; overflow-y: auto;
+  }
+  .modal-overlay.show .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+  .modal h2 { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 13px; color: var(--text-2); margin-bottom: 18px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--surface-2);
+    font-size: 15px; color: var(--text); font-family: inherit; outline: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); background: rgba(249,115,22,0.06); }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field .hint { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+
+  .modal-error {
+    display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px;
+    background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
+    font-size: 13px; font-weight: 600; word-break: break-word;
+  }
+  .modal-error.show { display: block; }
+  .modal-error.ok { display: block; background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .modal-btn {
+    flex: 1; padding: 14px; border-radius: 12px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .modal-btn.cancel { background: transparent; border: 1.5px solid var(--border); color: var(--text-2); }
+  .modal-btn.pay {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    border: none; color: #0a0a0f;
+    box-shadow: 0 0 24px rgba(249, 115, 22, 0.25);
+  }
+  .modal-btn:disabled { opacity: .7; cursor: not-allowed; }
+
+  .code-row { display: flex; gap: 10px; }
+  .code-row .field { flex: 1; margin-bottom: 0; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(10, 20, 40, 0);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1000; pointer-events: none; opacity: 0;
+    transition: background .25s ease, opacity .25s ease;
+  }
+  .overlay.show { background: var(--overlay-strong); opacity: 1; pointer-events: auto; }
+
+  .glass-square {
+    position: relative; width: 120px; height: 120px; border-radius: 28px;
+    background: rgba(255,255,255,.10); border: 1px solid rgba(249,115,22,.35);
+    display: flex; align-items: center; justify-content: center;
+    transform: scale(.6); opacity: 0;
+    transition: transform .3s ease, opacity .25s ease;
+  }
+  .overlay.show .glass-square { transform: scale(1); opacity: 1; }
+
+  .glass-square .spinner {
+    position: absolute; width: 44px; height: 44px; border-width: 4px;
+    border-color: rgba(249,115,22,.25); border-top-color: #f97316;
+    animation: spin .8s linear infinite; opacity: 0; transition: opacity .2s ease;
+  }
+  .overlay.show .glass-square .spinner { opacity: 1; }
+  .overlay.show .glass-square.done .spinner { opacity: 0; }
+
+  .check-svg { width: 64px; height: 64px; overflow: visible; }
+  .check-svg path {
+    fill: none; stroke: #4ade80; stroke-width: 7;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 60; stroke-dashoffset: 60;
+  }
+  .overlay.show .glass-square.done .check-svg path { animation: draw .5s .05s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .paid-info {
+    margin-top: 22px; text-align: center;
+    transform: translateY(10px); opacity: 0;
+    transition: transform .3s ease .2s, opacity .3s ease .2s;
+  }
+  .overlay.show .paid-info { transform: translateY(0); opacity: 1; }
+  .paid-amount { font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -.3px; margin-bottom: 6px; }
+  .paid-note { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); line-height: 1.4; max-width: 260px; }
+
+  .balance-overlay {
+    position: fixed; inset: 0; background: rgba(10, 20, 40, 0);
+    z-index: 1100; opacity: 0; pointer-events: none;
+    transition: background .25s ease, opacity .25s ease;
+  }
+  .balance-overlay.show { background: var(--overlay); opacity: 1; pointer-events: auto; }
+
+  .balance-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto;
+    max-width: 440px; padding: 24px 16px 28px;
+    border-radius: 24px 24px 0 0;
+    border-bottom: none;
+    transform: translateY(110%); opacity: 0;
+    transition: transform .3s ease, opacity .2s ease; z-index: 1101;
+  }
+  .balance-sheet.show { transform: translateY(0); opacity: 1; }
+
+  .sheet-title { text-align: center; font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .sheet-sub { text-align: center; font-size: 13px; color: var(--text-2); margin-bottom: 20px; }
+
+  .sheet-actions { display: flex; gap: 12px; }
+  .sheet-btn {
+    flex: 1; padding: 16px 10px; border-radius: 14px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .sheet-btn:disabled { opacity: .7; cursor: wait; }
+  .sheet-btn .ico { font-size: 26px; line-height: 1; }
+  .sheet-btn.withdraw { color: var(--danger); }
+  .sheet-btn.topup { color: var(--accent); }
+
+  .admin-section { margin-bottom: 18px; }
+  .admin-section h3 {
+    font-size: 13px; font-weight: 800; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px;
+  }
+  .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .admin-actions button {
+    flex: 1; min-width: 120px; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .admin-actions button:hover { background: var(--accent-2); }
+  .admin-stat {
+    display: flex; justify-content: space-between;
+    padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 13px; margin-bottom: 6px;
+  }
+  .admin-stat b { color: var(--text); }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: rgba(249, 115, 22, 0.35); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(249, 115, 22, 0.55); }
+
+  @media (max-width: 560px) {
+    .nav { flex-wrap: wrap; height: auto; padding: 10px 14px; row-gap: 8px; }
+    .nav-left { order: 1; }
+    .nav-right { order: 2; margin-left: auto; }
+    .menu { order: 3; width: 100%; justify-content: space-between; }
+    .logo { font-size: 18px; }
+    .menu a { padding: 6px 8px; font-size: 13px; }
+    .profile-name { display: none; }
+    .profile.has-name { padding: 3px; }
+    .profile-card { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="nav-left">
+      <button class="theme-btn" id="themeBtn" title="Настройки" type="button" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <div class="logo">Ghoust<span>Pay</span></div>
+    </div>
+
+    <div class="nav-right">
+      <div class="balance" id="balanceBtn" title="Баланс">
+        <div class="balance-circle">₽</div>
+        <div class="balance-amount" id="balanceAmount">0</div>
+      </div>
+
+      <div class="profile" id="profileBtn" title="Профиль">
+        <div class="profile-avatar" id="profileAvatar">T</div>
+        <div class="profile-name" id="profileName">Войти</div>
+      </div>
+    </div>
+
+    <ul class="menu" id="menu">
+      <li><a data-tab="home">Главная</a></li>
+      <li><a data-tab="pay" class="active">Оплата</a></li>
+      <li><a data-tab="support">Поддержка</a></li>
+      <li><a data-tab="history">История</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <div class="card">
+
+    <div class="tab-panel active" id="tab-pay">
+      <h1>Оплата Ghoust</h1>
+      <p class="sub">Нажмите кнопку ниже, чтобы перейти к оплате.</p>
+      <div class="amount">К оплате: <b id="amountValue">100 ₽</b></div>
+      <div id="status" class="status"></div>
+      <button class="pay-btn" id="payBtn" type="button">Оплатить</button>
+      <button class="back-btn" id="backBtn" type="button">Вернуться в Telegram</button>
+
+      <div class="products">
+        <div class="products-title">Товары</div>
+
+        <div class="product" data-product="unmute" data-price="100">
+          <div class="product-info">
+            <div class="product-name">unmute</div>
+            <div class="product-desc">Снимает мут с пользователя в чате. Доступно сразу после оплаты.</div>
+          </div>
+          <div class="product-price">100 ₽</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-home">
+      <h1>GhoustPay</h1>
+      <p class="sub">Сервис оплаты и поддержки Ghoust.</p>
+      <ul class="info-list">
+        <li><b>Быстрая оплата</b> — списание с баланса</li>
+        <li><b>Возврат в Telegram</b> — по кнопке</li>
+        <li><b>Поддержка</b> — через бота @DMNBX36306bot</li>
+      </ul>
+    </div>
+
+    <div class="tab-panel" id="tab-support">
+      <h1>Поддержка</h1>
+      <p class="sub">Свяжитесь с нами через Telegram-бота.</p>
+      <ul class="info-list">
+        <li>Бот: <b>@DMNBX36306bot</b></li>
+        <li>Ответ в течение 24 часов</li>
+      </ul>
+      <button class="back-btn" id="supportBtn" type="button">Открыть бота</button>
+    </div>
+
+    <div class="tab-panel" id="tab-history">
+      <h1>История</h1>
+      <p class="sub">Ваши платежи и пополнения.</p>
+      <ul class="history-list" id="historyList"></ul>
+      <button class="clear-history" id="clearHistoryBtn" type="button">Очистить историю</button>
+    </div>
+
+  </div>
+</main>
+
+<!-- КАРТОЧКА ПРОФИЛЯ -->
+<div class="profile-card-overlay" id="profileCardOverlay">
+  <div class="profile-card" id="profileCard">
+    <div class="profile-card-banner" id="profileCardBanner">
+      <button class="banner-edit" id="bannerEditBtn" type="button" title="Сменить фон">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="profile-card-avatar-wrap">
+      <div class="profile-card-avatar" id="profileCardAvatar">T</div>
+    </div>
+    <div class="profile-card-name" id="profileCardName">Гость</div>
+    <div class="profile-card-username" id="profileCardUsername"></div>
+    <div class="profile-card-id" id="profileCardId">UID: #0</div>
+    <div class="profile-card-actions" id="profileCardActions">
+      <button id="logoutBtn" type="button" class="danger">Выйти</button>
+    </div>
+    <div class="profile-card-actions" id="profileCardGuestActions" style="display:none">
+      <button id="loginBtn" type="button" style="background:linear-gradient(135deg,#f97316,#ea580c);color:#0a0a0f;border:none">Войти в аккаунт</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="bannerFileInput" accept="image/*" style="display:none">
+
+<!-- ШАГ 1: ЮЗЕРНЕЙМ -->
+<div class="modal-overlay" id="usernameModal">
+  <div class="modal">
+    <h2>unmute</h2>
+    <div class="modal-sub">Шаг 1 из 2 — введите юзернейм</div>
+    <div class="modal-error" id="usernameError"></div>
+    <div class="field">
+      <label for="usernameInput">Юзернейм пользователя</label>
+      <input id="usernameInput" type="text" placeholder="@username" autocomplete="off">
+      <div class="hint">Например: @durov. Нажмите Enter, чтобы продолжить</div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="usernameCancel" type="button">Отмена</button>
+      <button class="modal-btn pay" id="usernameNext" type="button">Далее</button>
+    </div>
+  </div>
+</div>
+
+<!-- ШАГ 2: ПРИЧИНА -->
+<div class="modal-overlay" id="reasonModal">
+  <div class="modal">
+    <h2>unmute</h2>
+    <div class="modal-sub">Шаг 2 из 2 — укажите причину мута</div>
+    <div class="modal-error" id="reasonError"></div>
+    <div class="field">
+      <label for="reasonInput">Последнее сообщение (причина мута)</label>
+      <textarea id="reasonInput" placeholder="Что писал пользователь..."></textarea>
+      <div class="hint">Укажите последнее сообщение перед мутом</div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="reasonBack" type="button">Назад</button>
+      <button class="modal-btn pay" id="reasonPay" type="button">Оплатить 100 ₽</button>
+    </div>
+  </div>
+</div>
+
+<!-- ПОПОЛНЕНИЕ ПО ПОЧТЕ -->
+<div class="modal-overlay" id="topupModal">
+  <div class="modal">
+    <h2>Пополнить баланс</h2>
+    <div class="modal-sub">Пополнение по почте — +50 ₽</div>
+    <div class="modal-error" id="topupError"></div>
+    <div class="field">
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="off">
+      <div class="hint">На эту почту придёт код подтверждения</div>
+    </div>
+    <div class="code-row">
+      <div class="field">
+        <label for="emailCode">Код из письма</label>
+        <input id="emailCode" type="text" placeholder="0000" maxlength="4" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+    <div class="hint" style="margin-top:6px" id="codeHint">Нажмите «Отправить код», чтобы получить письмо</div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn cancel" id="topupCancel" type="button">Закрыть</button>
+      <button class="modal-btn pay" id="emailPay" type="button">Пополнить +50 ₽</button>
+    </div>
+    <button class="back-btn" id="sendCodeBtn" type="button" style="margin-top:10px">Отправить код на почту</button>
+  </div>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>Настройки</h2>
+    <div class="modal-sub">Параметры приложения</div>
+    <div class="admin-stat"><span>Сервис</span><b>GhoustPay</b></div>
+
+    <div class="modal-actions" style="margin-top:10px">
+      <button class="modal-btn cancel" id="settingsClose" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ВХОД В АККАУНТ -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2>Вход в аккаунт</h2>
+    <div class="modal-sub">Авторизация через Telegram</div>
+    <div id="tgLoginWrap"></div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="modal-btn cancel" id="loginModalClose" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- АДМИН-ПАНЕЛЬ -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal">
+    <h2>Админ-панель</h2>
+    <div class="modal-sub">Управление балансом и настройками</div>
+
+    <div class="modal-error" id="adminError"></div>
+
+    <div id="adminLoginBlock">
+      <div class="field">
+        <label for="adminPassword">Пароль</label>
+        <input id="adminPassword" type="password" placeholder="admin123" autocomplete="off">
+        <div class="hint">Демо-пароль: admin123</div>
+      </div>
+      <button class="modal-btn pay" id="adminLoginBtn" type="button" style="width:100%">Войти</button>
+    </div>
+
+    <div id="adminPanelBlock" style="display:none">
+      <div class="admin-section">
+        <h3>Статистика</h3>
+        <div class="admin-stat"><span>Баланс</span><b id="adminBalance">0 ₽</b></div>
+        <div class="admin-stat"><span>Записей в истории</span><b id="adminHistoryCount">0</b></div>
+      </div>
+
+      <div class="admin-section">
+        <h3>Изменить баланс</h3>
+        <div class="field">
+          <label for="adminNewBalance">Новый баланс</label>
+          <input id="adminNewBalance" type="number" placeholder="10000" min="0">
+        </div>
+        <div class="admin-actions">
+          <button id="adminSetBalance" type="button">Сохранить</button>
+          <button id="adminAdd500" type="button">+500</button>
+          <button id="adminResetBalance" type="button">Сброс (10 000)</button>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <h3>История</h3>
+        <div class="admin-actions">
+          <button id="adminClearHistory" type="button">Очистить историю</button>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <h3>Настройки цен</h3>
+        <div class="field">
+          <label for="adminUnmutePrice">Цена unmute</label>
+          <input id="adminUnmutePrice" type="number" placeholder="100" min="1">
+        </div>
+        <div class="field">
+          <label for="adminTopupAmount">Сумма пополнения</label>
+          <input id="adminTopupAmount" type="number" placeholder="50" min="1">
+        </div>
+        <div class="admin-actions">
+          <button id="adminSavePrices" type="button">Сохранить цены</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:12px">
+        <button class="modal-btn cancel" id="adminClose" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ОВЕРЛЕЙ ОПЛАТЫ -->
+<div class="overlay" id="overlay">
+  <div class="glass-square" id="glassSquare">
+    <span class="spinner"></span>
+    <svg class="check-svg" viewBox="0 0 52 52" aria-hidden="true">
+      <path d="M14 27 L23 36 L38 18"/>
+    </svg>
+  </div>
+  <div class="paid-info">
+    <div class="paid-amount" id="paidAmount">−100 ₽</div>
+    <div class="paid-note">Деньги поступят на баланс в течение 5 минут</div>
+  </div>
+</div>
+
+<!-- ШТОРКА БАЛАНСА -->
+<div class="balance-overlay" id="balanceOverlay">
+  <div class="balance-sheet" id="balanceSheet">
+    <div class="sheet-title">Баланс</div>
+    <div class="sheet-sub">Выберите действие</div>
+    <div class="sheet-actions">
+      <button class="sheet-btn withdraw" id="withdrawBtn" type="button">
+        <span class="ico">📤</span> Вывести
+      </button>
+      <button class="sheet-btn topup" id="topupBtn" type="button">
+        <span class="ico">💳</span> Пополнить
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  window.onTelegramAuth = function (user) {
+    if (!user) return;
+
+    try {
+      const newOwner = String(user.id);
+      const prevOwner = localStorage.getItem('ghoust_owner_id');
+
+      if (prevOwner && prevOwner !== newOwner) {
+        const oldSlot = {
+          balance: localStorage.getItem('ghoust_balance'),
+          history: localStorage.getItem('ghoust_history'),
+          prices:  localStorage.getItem('ghoust_prices'),
+          avatar:  localStorage.getItem('ghoust_avatar'),
+          banner:  localStorage.getItem('ghoust_banner'),
+          name:    localStorage.getItem('ghoust_name'),
+          uid:     localStorage.getItem('ghoust_uid')
+        };
+        localStorage.setItem('ghoust_acc_' + prevOwner, JSON.stringify(oldSlot));
+
+        const newSlotRaw = localStorage.getItem('ghoust_acc_' + newOwner);
+        if (newSlotRaw) {
+          try {
+            const newSlot = JSON.parse(newSlotRaw);
+            ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
+              const val = newSlot[k];
+              const key = 'ghoust_' + k;
+              if (val != null) localStorage.setItem(key, val);
+              else localStorage.removeItem(key);
+            });
+          } catch (e) {}
+        } else {
+          ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
+            localStorage.removeItem('ghoust_' + k);
+          });
+        }
+      }
+
+      localStorage.setItem('ghoust_owner_id', newOwner);
+    } catch (e) {}
+
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || ('ID ' + user.id);
+    const data = {
+      id: user.id,
+      first_name: user.first_name || '',
+      last_name: user.last_name || '',
+      name: name,
+      username: user.username || '',
+      photo: user.photo_url || '',
+      auth_date: user.auth_date,
+      hash: user.hash
+    };
+    localStorage.setItem('ghoust_user', JSON.stringify(data));
+    if (data.photo) localStorage.setItem('ghoust_avatar', data.photo);
+    if (typeof window.__renderUserUI === 'function') window.__renderUserUI();
+
+    const lm = document.getElementById('loginModal');
+    if (lm) lm.classList.remove('show');
+    const wrap = document.getElementById('tgLoginWrap');
+    if (wrap) wrap.innerHTML = '';
+  };
+</script>
+
+<script>
+  (function () {
+    'use strict';
+
+    const EMAILJS_SERVICE_ID = "service_c90qox5";
+    const EMAILJS_TEMPLATE_ID = "template_zoark9m";
+    const EMAILJS_PUBLIC_KEY = "5umTqdbYseW719ZKF";
+
+    const TG_USERNAME = "DMNBX36306bot";
+    const TG_LINK = `https://t.me/${TG_USERNAME}`;
+    const isTelegramWebApp = Boolean(window.Telegram && window.Telegram.WebApp);
+
+    const $ = (id) => document.getElementById(id);
+
+    const LS_BALANCE = 'ghoust_balance';
+    const LS_HISTORY = 'ghoust_history';
+    const LS_USER = 'ghoust_user';
+    const LS_PRICES = 'ghoust_prices';
+    const LS_OWNER = 'ghoust_owner_id';
+    const LS_AVATAR = 'ghoust_avatar';
+    const LS_BANNER = 'ghoust_banner';
+    const LS_NAME = 'ghoust_name';
+    const LS_UID = 'ghoust_uid';
+    const ACC_PREFIX = 'ghoust_acc_';
+    const ADMIN_PASSWORD = 'admin123';
+    const ADMIN_USERNAME = 'xollae';
+    const DEFAULT_BANNER =
+      'radial-gradient(circle at 85% 25%, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.2) 45%, transparent 72%), linear-gradient(135deg, #0a0a0f 0%, #1a1210 50%, #f97316 100%)';
+    const GUEST_AVATAR_URL = 'ava1.png';
+    const DEFAULT_TG_AVATAR_URL = '';
+    const GUEST_AVATAR_SVG = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="50" cy="32" r="22" fill="currentColor"/>
+  <path d="M12 88c0-22 17-38 38-38s38 16 38 38v2H12z" fill="currentColor"/>
+</svg>`;
+
+    const payBtn = $('payBtn');
+    const backBtn = $('backBtn');
+    const supportBtn = $('supportBtn');
+    const statusEl = $('status');
+    const menu = $('menu');
+    const overlay = $('overlay');
+    const glassSquare = $('glassSquare');
+    const balanceAmount = $('balanceAmount');
+    const balanceBtn = $('balanceBtn');
+    const balanceOverlay = $('balanceOverlay');
+    const balanceSheet = $('balanceSheet');
+    const withdrawBtn = $('withdrawBtn');
+    const topupBtn = $('topupBtn');
+    const paidAmount = $('paidAmount');
+    const themeBtn = $('themeBtn');
+    const historyList = $('historyList');
+    const clearHistoryBtn = $('clearHistoryBtn');
+    const profileBtn = $('profileBtn');
+    const profileAvatar = $('profileAvatar');
+    const profileName = $('profileName');
+
+    const profileCardOverlay = $('profileCardOverlay');
+    const profileCardBanner = $('profileCardBanner');
+    const profileCardAvatar = $('profileCardAvatar');
+    const profileCardName = $('profileCardName');
+    const profileCardUsername = $('profileCardUsername');
+    const profileCardId = $('profileCardId');
+    const profileCardActions = $('profileCardActions');
+    const profileCardGuestActions = $('profileCardGuestActions');
+    const loginBtn = $('loginBtn');
+    const bannerEditBtn = $('bannerEditBtn');
+    const logoutBtn = $('logoutBtn');
+
+    const bannerFileInput = $('bannerFileInput');
+
+    const usernameModal = $('usernameModal');
+    const usernameInput = $('usernameInput');
+    const usernameError = $('usernameError');
+    const usernameCancel = $('usernameCancel');
+    const usernameNext = $('usernameNext');
+
+    const reasonModal = $('reasonModal');
+    const reasonInput = $('reasonInput');
+    const reasonError = $('reasonError');
+    const reasonBack = $('reasonBack');
+    const reasonPay = $('reasonPay');
+
+    const topupModal = $('topupModal');
+    const emailInput = $('emailInput');
+    const emailCode = $('emailCode');
+    const topupError = $('topupError');
+    const topupCancel = $('topupCancel');
+    const emailPay = $('emailPay');
+    const sendCodeBtn = $('sendCodeBtn');
+    const codeHint = $('codeHint');
+
+    const settingsModal = $('settingsModal');
+    const settingsClose = $('settingsClose');
+
+    const loginModal = $('loginModal');
+    const loginModalClose = $('loginModalClose');
+    const tgLoginWrap = $('tgLoginWrap');
+
+    const adminModal = $('adminModal');
+    const adminError = $('adminError');
+    const adminLoginBlock = $('adminLoginBlock');
+    const adminPanelBlock = $('adminPanelBlock');
+    const adminPassword = $('adminPassword');
+    const adminLoginBtn = $('adminLoginBtn');
+    const adminBalance = $('adminBalance');
+    const adminHistoryCount = $('adminHistoryCount');
+    const adminNewBalance = $('adminNewBalance');
+    const adminSetBalance = $('adminSetBalance');
+    const adminAdd500 = $('adminAdd500');
+    const adminResetBalance = $('adminResetBalance');
+    const adminClearHistory = $('adminClearHistory');
+    const adminUnmutePrice = $('adminUnmutePrice');
+    const adminTopupAmount = $('adminTopupAmount');
+    const adminSavePrices = $('adminSavePrices');
+    const adminClose = $('adminClose');
+
+    let balance = 0;
+    let selectedProduct = null;
+    let currentUsername = '';
+    let pendingCode = null;
+    let overlayHideTimer = null;
+    let payCooldown = false;
+    let prices = { unmute: 100, topup: 50 };
+
+    function getBalance() { return balance; }
+    function setBalance(v, save = true) {
+      balance = Number(v);
+      balanceAmount.textContent = balance.toLocaleString('ru-RU');
+      if (save) localStorage.setItem(LS_BALANCE, String(balance));
+    }
+    function loadBalance() {
+      const saved = Number(localStorage.getItem(LS_BALANCE));
+      if (!isNaN(saved) && saved >= 0) setBalance(saved, false);
+      else setBalance(10000);
+    }
+
+    function loadPrices() {
+      try {
+        const p = JSON.parse(localStorage.getItem(LS_PRICES) || '{}');
+        if (p.unmute) prices.unmute = p.unmute;
+        if (p.topup) prices.topup = p.topup;
+      } catch (e) {}
+      document.querySelectorAll('.product').forEach(el => {
+        if (el.dataset.product === 'unmute') {
+          el.dataset.price = prices.unmute;
+          el.querySelector('.product-price').textContent = prices.unmute + ' ₽';
+        }
+      });
+    }
+    function savePrices() {
+      localStorage.setItem(LS_PRICES, JSON.stringify(prices));
+      loadPrices();
+    }
+
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(LS_HISTORY) || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveHistory(list) { localStorage.setItem(LS_HISTORY, JSON.stringify(list)); }
+    function addHistory(item) {
+      const list = loadHistory();
+      list.unshift(item);
+      if (list.length > 100) list.length = 100;
+      saveHistory(list);
+      renderHistory();
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[c]);
+    }
+    function renderHistory() {
+      const list = loadHistory();
+      if (!list.length) {
+        historyList.innerHTML = '<li class="history-empty">Пока пусто</li>';
+        return;
+      }
+      historyList.innerHTML = list.map(it => {
+        const sign = it.amount >= 0 ? '+' : '−';
+        const cls = it.amount >= 0 ? 'plus' : 'minus';
+        const amountStr = sign + Math.abs(it.amount).toLocaleString('ru-RU') + ' ₽';
+        return `
+          <li class="history-item">
+            <div class="history-info">
+              <div class="history-title">${esc(it.title)}</div>
+              <div class="history-meta">${esc(it.date)}${it.meta ? ' · ' + esc(it.meta) : ''}</div>
+            </div>
+            <div class="history-amount ${cls}">${amountStr}</div>
+          </li>`;
+      }).join('');
+    }
+    function nowStr() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}.${mm} ${hh}:${mi}`;
+    }
+    clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem(LS_HISTORY);
+      renderHistory();
+    });
+
+    themeBtn.addEventListener('click', () => openSettings());
+
+    function openSettings() { settingsModal.classList.add('show'); }
+    function closeSettings() { settingsModal.classList.remove('show'); }
+    settingsClose.addEventListener('click', closeSettings);
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
+    function renderTelegramWidget() {
+      if (!tgLoginWrap) return;
+      tgLoginWrap.innerHTML = '';
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://telegram.org/js/telegram-widget.js?22';
+      script.setAttribute('data-telegram-login', TG_USERNAME);
+      script.setAttribute('data-size', 'large');
+      script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+      script.setAttribute('data-request-access', 'write');
+      script.setAttribute('data-userpic', 'true');
+      tgLoginWrap.appendChild(script);
+    }
+
+    function openLoginModal() {
+      loginModal.classList.add('show');
+      setTimeout(renderTelegramWidget, 60);
+    }
+    function closeLoginModal() {
+      loginModal.classList.remove('show');
+      if (tgLoginWrap) tgLoginWrap.innerHTML = '';
+    }
+    loginModalClose.addEventListener('click', closeLoginModal);
+    loginModal.addEventListener('click', (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
+
+    function loadUser() {
+      try { return JSON.parse(localStorage.getItem(LS_USER) || 'null'); }
+      catch (e) { return null; }
+    }
+    function saveUser(u) {
+      if (u) localStorage.setItem(LS_USER, JSON.stringify(u));
+      else localStorage.removeItem(LS_USER);
+      renderUserUI();
+    }
+    function isAdminUser() {
+      const u = loadUser();
+      return !!(u && u.username && u.username.toLowerCase() === ADMIN_USERNAME);
+    }
+
+    function getCustomAvatar() { return localStorage.getItem(LS_AVATAR); }
+    function getCustomBanner() { return localStorage.getItem(LS_BANNER); }
+    function getCustomName() { return localStorage.getItem(LS_NAME); }
+
+    function setGuestAvatar(el) {
+      el.innerHTML = '';
+      el.classList.add('guest');
+      const img = document.createElement('img');
+      img.src = GUEST_AVATAR_URL;
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { el.innerHTML = GUEST_AVATAR_SVG; };
+      el.appendChild(img);
+    }
+
+    function setAvatar(el, user, fallbackChar) {
+      el.innerHTML = '';
+      el.classList.remove('guest');
+      const tgPhoto = user && user.photo && /^https?:\/\//.test(user.photo) ? user.photo : '';
+      const custom = getCustomAvatar();
+      const src = tgPhoto || custom || DEFAULT_TG_AVATAR_URL;
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          el.innerHTML = '';
+          if (!user) {
+            el.classList.add('guest');
+            el.innerHTML = GUEST_AVATAR_SVG;
+          } else {
+            el.textContent = fallbackChar;
+          }
+        };
+        el.appendChild(img);
+      } else if (!user) {
+        setGuestAvatar(el);
+      } else {
+        el.textContent = fallbackChar;
+      }
+    }
+
+    function applyBanner(el, fallbackGradient) {
+      const custom = getCustomBanner();
+      el.style.backgroundImage = custom ? `url("${custom}")` : fallbackGradient;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center 22%';
+      el.style.backgroundRepeat = 'no-repeat';
+    }
+
+    function getDisplayName(user) {
+      const custom = getCustomName();
+      if (custom && custom.trim()) return custom.trim();
+      return (user && user.name) ? user.name : 'Гость';
+    }
+
+    function renderUserUI() {
+      const u = loadUser();
+      const name = getDisplayName(u);
+      if (u) {
+        const initial = (name || 'T').charAt(0).toUpperCase();
+        setAvatar(profileAvatar, u, initial);
+        profileName.textContent = name;
+        profileBtn.classList.add('has-name');
+      } else {
+        setGuestAvatar(profileAvatar);
+        profileName.textContent = 'Войти';
+        profileBtn.classList.add('has-name');
+      }
+    }
+    window.__renderUserUI = renderUserUI;
+
+    function getAllUsedIds() {
+      const used = new Set();
+      const cur = localStorage.getItem(LS_UID);
+      if (cur) used.add(cur);
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(ACC_PREFIX)) {
+          try {
+            const slot = JSON.parse(localStorage.getItem(key) || '{}');
+            if (slot.uid) used.add(slot.uid);
+          } catch (e) {}
+        }
+      }
+      return used;
+    }
+    function generateUniqueId() {
+      const used = getAllUsedIds();
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const len = Math.floor(Math.random() * 12) + 1;
+        let numStr;
+        if (len === 1) {
+          numStr = String(Math.floor(Math.random() * 9) + 1);
+        } else {
+          let s = String(Math.floor(Math.random() * 9) + 1);
+          for (let i = 1; i < len; i++) s += String(Math.floor(Math.random() * 10));
+          numStr = s;
+        }
+        const id = '#' + numStr;
+        if (!used.has(id)) return id;
+      }
+      let s = String(Math.floor(Math.random() * 9) + 1);
+      for (let i = 1; i < 12; i++) s += String(Math.floor(Math.random() * 10));
+      return '#' + s;
+    }
+    function ensureUid() {
+      let uid = localStorage.getItem(LS_UID);
+      if (!uid) {
+        uid = generateUniqueId();
+        localStorage.setItem(LS_UID, uid);
+      }
+      return uid;
+    }
+
+    function openProfileCard() {
+      const u = loadUser();
+      const name = getDisplayName(u);
+      const initial = (name || 'T').charAt(0).toUpperCase();
+      setAvatar(profileCardAvatar, u, initial);
+      applyBanner(profileCardBanner, DEFAULT_BANNER);
+
+      if (u) {
+        profileCardName.textContent = name;
+        profileCardUsername.textContent = u.username ? '@' + u.username : '';
+        profileCardId.textContent = 'UID: ' + ensureUid();
+        profileCardActions.style.display = 'flex';
+        profileCardGuestActions.style.display = 'none';
+        bannerEditBtn.style.display = 'flex';
+      } else {
+        profileCardName.textContent = 'Гость';
+        profileCardUsername.textContent = '';
+        profileCardId.textContent = 'UID: #0';
+        profileCardActions.style.display = 'none';
+        profileCardGuestActions.style.display = 'flex';
+        bannerEditBtn.style.display = 'none';
+      }
+
+      profileCardOverlay.classList.add('show');
+    }
+    function closeProfileCard() {
+      profileCardOverlay.classList.remove('show');
+    }
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openProfileCard();
+    });
+    profileCardOverlay.addEventListener('click', (e) => {
+      if (e.target === profileCardOverlay) closeProfileCard();
+    });
+
+    loginBtn.addEventListener('click', () => {
+      closeProfileCard();
+      openLoginModal();
+    });
+
+    function pickImage(input, onLoaded) {
+      input.value = '';
+      input.onchange = () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!/^image\//.test(file.type)) {
+          alert('Выберите изображение');
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          alert('Файл слишком большой (макс. 2 МБ)');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => onLoaded(String(reader.result));
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    }
+
+    bannerEditBtn.addEventListener('click', () => {
+      pickImage(bannerFileInput, (dataUrl) => {
+        localStorage.setItem(LS_BANNER, dataUrl);
+        openProfileCard();
+      });
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      if (!loadUser()) return;
+      archiveCurrentOwner();
+      localStorage.setItem(LS_OWNER, 'guest');
+      saveUser(null);
+      restoreOwnerSlot('guest');
+      loadBalance();
+      loadPrices();
+      renderHistory();
+      closeProfileCard();
+    });
+
+    function openAdmin() {
+      if (!isAdminUser()) return;
+      adminError.classList.remove('show');
+      adminError.textContent = '';
+      adminLoginBlock.style.display = 'block';
+      adminPanelBlock.style.display = 'none';
+      adminPassword.value = '';
+      adminModal.classList.add('show');
+    }
+    function closeAdmin() { adminModal.classList.remove('show'); }
+    adminClose.addEventListener('click', closeAdmin);
+    adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) closeAdmin();
+    });
+
+    adminLoginBtn.addEventListener('click', () => {
+      if (adminPassword.value === ADMIN_PASSWORD) {
+        adminLoginBlock.style.display = 'none';
+        adminPanelBlock.style.display = 'block';
+        refreshAdminStats();
+      } else {
+        adminError.className = 'modal-error show';
+        adminError.textContent = 'Неверный пароль';
+      }
+    });
+
+    function refreshAdminStats() {
+      adminBalance.textContent = getBalance().toLocaleString('ru-RU') + ' ₽';
+      adminHistoryCount.textContent = loadHistory().length;
+      adminNewBalance.value = getBalance();
+      adminUnmutePrice.value = prices.unmute;
+      adminTopupAmount.value = prices.topup;
+    }
+
+    adminSetBalance.addEventListener('click', () => {
+      const v = Number(adminNewBalance.value);
+      if (isNaN(v) || v < 0) {
+        adminError.className = 'modal-error show';
+        adminError.textContent = 'Введите корректный баланс';
+        return;
+      }
+      setBalance(v);
+      refreshAdminStats();
+    });
+    adminAdd500.addEventListener('click', () => {
+      setBalance(getBalance() + 500);
+      refreshAdminStats();
+    });
+    adminResetBalance.addEventListener('click', () => {
+      setBalance(10000);
+      refreshAdminStats();
+    });
+    adminClearHistory.addEventListener('click', () => {
+      localStorage.removeItem(LS_HISTORY);
+      renderHistory();
+      refreshAdminStats();
+    });
+    adminSavePrices.addEventListener('click', () => {
+      const u = Number(adminUnmutePrice.value);
+      const t = Number(adminTopupAmount.value);
+      if (u > 0) prices.unmute = u;
+      if (t > 0) prices.topup = t;
+      savePrices();
+      refreshAdminStats();
+    });
+
+    function openBalanceSheet() {
+      balanceOverlay.classList.add('show');
+      balanceSheet.classList.add('show');
+    }
+    function closeBalanceSheet() {
+      balanceOverlay.classList.remove('show');
+      balanceSheet.classList.remove('show');
+    }
+    balanceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (balanceOverlay.classList.contains('show')) closeBalanceSheet();
+      else openBalanceSheet();
+    });
+    balanceOverlay.addEventListener('click', (e) => {
+      if (e.target === balanceOverlay) closeBalanceSheet();
+    });
+
+    function openBot(action) {
+      let url;
+      if (isTelegramWebApp) {
+        url = `tg://resolve?domain=${TG_USERNAME}${action ? '&start=' + action : ''}`;
+      } else {
+        url = `${TG_LINK}${action ? '?start=' + action : ''}`;
+      }
+      try { window.location.replace(url); }
+      catch (e) { window.open(url, '_blank'); }
+      setTimeout(() => { if (!document.hidden) window.open(url, '_blank'); }, 800);
+    }
+
+    function handleSheetAction(btn, action) {
+      if (btn.disabled) return;
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner small dark"></span>';
+      setTimeout(() => {
+        closeBalanceSheet();
+        openBot(action);
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }, 400);
+    }
+    withdrawBtn.addEventListener('click', () => handleSheetAction(withdrawBtn, 'withdraw'));
+    topupBtn.addEventListener('click', () => { closeBalanceSheet(); openTopupModal(); });
+
+    function setStatus(type, html) {
+      statusEl.className = 'status ' + type;
+      statusEl.innerHTML = html;
+    }
+    function clearStatus() {
+      statusEl.className = 'status';
+      statusEl.innerHTML = '';
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.menu a').forEach(a =>
+        a.classList.toggle('active', a.dataset.tab === name));
+      document.querySelectorAll('.tab-panel').forEach(p =>
+        p.classList.toggle('active', p.id === 'tab-' + name));
+      if (name === 'history') renderHistory();
+    }
+    menu.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-tab]');
+      if (!link) return;
+      e.preventDefault();
+      switchTab(link.dataset.tab);
+    });
+
+    document.querySelectorAll('.product').forEach(el => {
+      el.addEventListener('click', () => {
+        selectedProduct = {
+          name: el.dataset.product,
+          price: Number(el.dataset.price) || prices.unmute
+        };
+        openUsernameModal();
+      });
+    });
+
+    function openUsernameModal() {
+      currentUsername = '';
+      usernameInput.value = '';
+      usernameError.classList.remove('show');
+      usernameError.textContent = '';
+      usernameModal.classList.add('show');
+      setTimeout(() => usernameInput.focus(), 200);
+    }
+    function closeUsernameModal() { usernameModal.classList.remove('show'); }
+
+    usernameCancel.addEventListener('click', closeUsernameModal);
+    usernameModal.addEventListener('click', (e) => {
+      if (e.target === usernameModal) closeUsernameModal();
+    });
+
+    function goToReasonStep() {
+      const username = usernameInput.value.trim();
+      if (!username) {
+        usernameError.textContent = 'Введите юзернейм пользователя';
+        usernameError.classList.add('show');
+        usernameInput.focus();
+        return;
+      }
+      if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(username)) {
+        usernameError.textContent = 'Некорректный юзернейм. Пример: @durov';
+        usernameError.classList.add('show');
+        usernameInput.focus();
+        return;
+      }
+      currentUsername = username;
+      closeUsernameModal();
+      openReasonModal();
+    }
+    usernameNext.addEventListener('click', goToReasonStep);
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); goToReasonStep(); }
+    });
+
+    function openReasonModal() {
+      reasonInput.value = '';
+      reasonError.classList.remove('show');
+      reasonError.textContent = '';
+      reasonPay.textContent = 'Оплатить ' + (selectedProduct ? selectedProduct.price : prices.unmute) + ' ₽';
+      reasonModal.classList.add('show');
+      setTimeout(() => reasonInput.focus(), 200);
+    }
+    function closeReasonModal() { reasonModal.classList.remove('show'); }
+
+    reasonBack.addEventListener('click', () => {
+      closeReasonModal();
+      openUsernameModal();
+      usernameInput.value = currentUsername;
+    });
+    reasonModal.addEventListener('click', (e) => {
+      if (e.target === reasonModal) closeReasonModal();
+    });
+
+    function openTopupModal() {
+      emailInput.value = '';
+      emailCode.value = '';
+      topupError.classList.remove('show');
+      topupError.classList.remove('ok');
+      topupError.textContent = '';
+      sendCodeBtn.textContent = 'Отправить код на почту';
+      sendCodeBtn.disabled = false;
+      codeHint.textContent = 'Нажмите «Отправить код», чтобы получить письмо';
+      pendingCode = null;
+      topupModal.classList.add('show');
+      setTimeout(() => emailInput.focus(), 200);
+    }
+    function closeTopupModal() { topupModal.classList.remove('show'); }
+
+    topupCancel.addEventListener('click', closeTopupModal);
+    topupModal.addEventListener('click', (e) => {
+      if (e.target === topupModal) closeTopupModal();
+    });
+
+    function isValidEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    }
+    function generateCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    sendCodeBtn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!email) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Введите email';
+        emailInput.focus();
+        return;
+      }
+      if (!isValidEmail(email)) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Некорректный email. Пример: you@example.com';
+        emailInput.focus();
+        return;
+      }
+
+      topupError.className = 'modal-error';
+      topupError.textContent = '';
+
+      const code = generateCode();
+      pendingCode = code;
+
+      sendCodeBtn.disabled = true;
+      const originalText = sendCodeBtn.textContent;
+      sendCodeBtn.innerHTML = '<span class="spinner small dark"></span>Отправляем...';
+
+      try {
+        if (!window.emailjs) {
+          throw new Error('emailjs SDK не загружен');
+        }
+        const now = new Date();
+        const timeStr = now.toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+        await emailjs.send(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          {
+            email: email,
+            to_email: email,
+            passcode: code,
+            code: code,
+            time: timeStr
+          },
+          EMAILJS_PUBLIC_KEY
+        );
+
+        sendCodeBtn.textContent = 'Код отправлен на ' + email;
+        topupError.className = 'modal-error show ok';
+        topupError.textContent = 'Письмо отправлено на ' + email + '. Проверьте почту и папку «Спам».';
+        codeHint.textContent = 'Введите 4-значный код из письма';
+        emailCode.focus();
+      } catch (err) {
+        console.error('[EmailJS] error:', err);
+        pendingCode = null;
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.textContent = originalText;
+        let msg = 'Не удалось отправить письмо.';
+        if (err && err.text) msg += ' ' + err.text;
+        else if (err && err.message) msg += ' ' + err.message;
+        else if (typeof err === 'string') msg += ' ' + err;
+        topupError.className = 'modal-error show';
+        topupError.textContent = msg;
+      }
+    });
+
+    emailPay.addEventListener('click', () => {
+      if (emailPay.disabled) return;
+      const email = emailInput.value.trim();
+      const code = emailCode.value.trim();
+
+      if (!email) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Введите email';
+        emailInput.focus();
+        return;
+      }
+      if (!isValidEmail(email)) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Некорректный email';
+        emailInput.focus();
+        return;
+      }
+      if (!pendingCode) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Сначала отправьте код на почту';
+        return;
+      }
+      if (!code) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Введите код из письма';
+        emailCode.focus();
+        return;
+      }
+      if (code !== pendingCode) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = 'Неверный код. Проверьте письмо.';
+        emailCode.focus();
+        return;
+      }
+
+      const original = emailPay.textContent;
+      emailPay.disabled = true;
+      emailPay.innerHTML = '<span class="spinner small"></span>Обработка...';
+
+      setTimeout(() => {
+        setBalance(getBalance() + prices.topup);
+        addHistory({
+          title: 'Пополнение по почте',
+          amount: prices.topup,
+          date: nowStr(),
+          meta: email
+        });
+        emailPay.disabled = false;
+        emailPay.textContent = original;
+        closeTopupModal();
+        showPaidOverlay('+' + prices.topup.toLocaleString('ru-RU') + ' ₽', 'Деньги поступят на баланс в течение 5 минут');
+      }, 600);
+    });
+
+    function showPaidOverlay(amountText, noteText) {
+      if (overlayHideTimer) { clearTimeout(overlayHideTimer); overlayHideTimer = null; }
+      paidAmount.textContent = amountText;
+      document.querySelector('.paid-note').textContent = noteText || 'Деньги поступят на баланс в течение 5 минут';
+      glassSquare.classList.remove('done');
+      overlay.classList.add('show');
+      setTimeout(() => glassSquare.classList.add('done'), 700);
+      overlayHideTimer = setTimeout(() => {
+        overlay.classList.remove('show');
+        glassSquare.classList.remove('done');
+        overlayHideTimer = null;
+      }, 2500);
+    }
+
+    reasonPay.addEventListener('click', () => {
+      if (!selectedProduct || reasonPay.disabled) return;
+      const reason = reasonInput.value.trim();
+      if (!reason) {
+        reasonError.textContent = 'Введите последнее сообщение (причину мута)';
+        reasonError.classList.add('show');
+        reasonInput.focus();
+        return;
+      }
+      const price = selectedProduct.price;
+      if (getBalance() < price) {
+        reasonError.textContent = 'Недостаточно средств на балансе. Пополните баланс.';
+        reasonError.classList.add('show');
+        return;
+      }
+      const original = reasonPay.textContent;
+      reasonPay.disabled = true;
+      reasonPay.innerHTML = '<span class="spinner small"></span>Обработка...';
+      setTimeout(() => {
+        setBalance(getBalance() - price);
+        addHistory({
+          title: 'Покупка: ' + selectedProduct.name,
+          amount: -price,
+          date: nowStr(),
+          meta: currentUsername + ' · ' + reason.slice(0, 40)
+        });
+        reasonPay.disabled = false;
+        reasonPay.textContent = original;
+        closeReasonModal();
+        showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽');
+      }, 600);
+    });
+
+    function startPayment() {
+      if (payCooldown) return;
+      clearStatus();
+      const price = selectedProduct ? selectedProduct.price : prices.unmute;
+      if (getBalance() < price) {
+        setStatus('error', 'Недостаточно средств на балансе. Пополните баланс.');
+        return;
+      }
+
+      payCooldown = true;
+      const original = payBtn.textContent;
+      payBtn.disabled = true;
+      payBtn.innerHTML = '<span class="spinner"></span>Обработка...';
+
+      setTimeout(() => {
+        setBalance(getBalance() - price);
+        addHistory({
+          title: 'Оплата',
+          amount: -price,
+          date: nowStr(),
+          meta: selectedProduct ? selectedProduct.name : ''
+        });
+        showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽');
+        payBtn.textContent = original;
+
+        let left = 3;
+        payBtn.textContent = 'Повторить через ' + left + 'с';
+        const cdTimer = setInterval(() => {
+          left--;
+          if (left > 0) {
+            payBtn.textContent = 'Повторить через ' + left + 'с';
+          } else {
+            clearInterval(cdTimer);
+            payBtn.disabled = false;
+            payBtn.textContent = original;
+            payCooldown = false;
+          }
+        }, 1000);
+      }, 600);
+    }
+    payBtn.addEventListener('click', startPayment);
+
+    backBtn.addEventListener('click', () => openBot(null));
+    supportBtn.addEventListener('click', () => openBot(null));
+
+    overlay.addEventListener('click', () => {
+      if (overlayHideTimer) { clearTimeout(overlayHideTimer); overlayHideTimer = null; }
+      overlay.classList.remove('show');
+      glassSquare.classList.remove('done');
+    });
+
+    function readCurrentData() {
+      return {
+        balance: localStorage.getItem(LS_BALANCE),
+        history: localStorage.getItem(LS_HISTORY),
+        prices:  localStorage.getItem(LS_PRICES),
+        avatar:  localStorage.getItem(LS_AVATAR),
+        banner:  localStorage.getItem(LS_BANNER),
+        name:    localStorage.getItem(LS_NAME),
+        uid:     localStorage.getItem(LS_UID)
+      };
+    }
+
+    function writeData(d) {
+      ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
+        const key = 'ghoust_' + k;
+        const val = d[k];
+        if (val != null) localStorage.setItem(key, val);
+        else localStorage.removeItem(key);
+      });
+    }
+
+    function archiveCurrentOwner() {
+      const prev = localStorage.getItem(LS_OWNER);
+      if (!prev) return;
+      try {
+        localStorage.setItem(ACC_PREFIX + prev, JSON.stringify(readCurrentData()));
+      } catch (e) {}
+    }
+
+    function restoreOwnerSlot(ownerId) {
+      const raw = localStorage.getItem(ACC_PREFIX + ownerId);
+      if (!raw) {
+        ['balance','history','prices','avatar','banner','name','uid'].forEach(k => {
+          localStorage.removeItem('ghoust_' + k);
+        });
+        return false;
+      }
+      try {
+        const slot = JSON.parse(raw);
+        writeData(slot);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function checkOwnerAndSwitch() {
+      const u = loadUser();
+      const currentOwner = u && u.id ? String(u.id) : 'guest';
+      const prevOwner = localStorage.getItem(LS_OWNER);
+
+      if (!prevOwner) {
+        localStorage.setItem(LS_OWNER, currentOwner);
+        return { changed: false, restored: false };
+      }
+
+      if (prevOwner === currentOwner) {
+        return { changed: false, restored: false };
+      }
+
+      archiveCurrentOwner();
+      const restored = restoreOwnerSlot(currentOwner);
+      localStorage.setItem(LS_OWNER, currentOwner);
+      return { changed: true, restored };
+    }
+
+    checkOwnerAndSwitch();
+    ensureUid();
+
+    loadBalance();
+    loadPrices();
+    renderUserUI();
+    renderHistory();
+
+    function injectAdminButtonIfNeeded() {
+      const u = loadUser();
+      const isAdmin = !!(u && u.username && u.username.toLowerCase() === ADMIN_USERNAME);
+      const existing = document.getElementById('openAdminBtn');
+      if (isAdmin && !existing) {
+        const section = document.createElement('div');
+        section.className = 'admin-section';
+        section.innerHTML = `
+          <h3>Админ</h3>
+          <button class="clear-history" id="openAdminBtn" type="button">Открыть админ-панель</button>
+        `;
+        const closeBtn = settingsClose.parentElement;
+        settingsModal.querySelector('.modal').insertBefore(section, closeBtn);
+        document.getElementById('openAdminBtn').addEventListener('click', () => {
+          closeSettings();
+          openAdmin();
+        });
+      } else if (!isAdmin && existing) {
+        existing.closest('.admin-section').remove();
+      }
+    }
+
+    const origRenderUserUI = window.__renderUserUI;
+    window.__renderUserUI = function () {
+      origRenderUserUI();
+      injectAdminButtonIfNeeded();
+    };
+    injectAdminButtonIfNeeded();
+
+  })();
+</script>
+
+</body>
+</html>
