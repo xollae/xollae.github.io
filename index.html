@@ -995,6 +995,19 @@
     localStorage.setItem('ghoust_user', JSON.stringify(data));
     if (data.photo) localStorage.setItem('ghoust_avatar', data.photo);
 
+    // === РЕГИСТРАЦИЯ В D1 ЧЕРЕЗ ВОРКЕР ===
+    if (cleanUsername) {
+      fetch("https://lucky-dawn-75d8.sergey67hs.workers.dev/api/register-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: user.id,
+          username: cleanUsername,
+          chat_id: user.id
+        })
+      }).catch((err) => console.error('[register-user]', err));
+    }
+
     if (cleanUsername) {
       try {
         const list = JSON.parse(localStorage.getItem('ghoust_known_users') || '[]');
@@ -1984,7 +1997,7 @@
       }
     });
 
-    emailPay.addEventListener('click', () => {
+    emailPay.addEventListener('click', async () => {
       if (emailPay.disabled) return;
       const email = emailInput.value.trim();
       const code = emailCode.value.trim();
@@ -2023,71 +2036,81 @@
       emailPay.disabled = true;
       emailPay.innerHTML = '<span class="spinner small"></span>Обработка...';
 
-      if (pendingCheckoutProduct) {
-        const prod = pendingCheckoutProduct;
-        const price = prod.price;
-        if (getBalance() < price) {
-          topupError.className = 'modal-error show';
-          topupError.textContent = 'Недостаточно средств на балансе.';
-          emailPay.disabled = false;
-          emailPay.textContent = original;
-          return;
-        }
-        setTimeout(() => {
-          setBalance(getBalance() - price);
+      try {
+        if (pendingCheckoutProduct) {
+          const prod = pendingCheckoutProduct;
+          const price = prod.price;
+          const cleanUsername = normalizeUsername(currentUsername || (loadUser()?.username || ''));
+
+          const balRes = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(cleanUsername)}`);
+          const balData = await balRes.json().catch(() => ({}));
+          if (!balRes.ok || !balData.ok) {
+            throw new Error('Пользователь не найден в базе. Войдите через Telegram.');
+          }
+          if (balData.balance < price) {
+            throw new Error('Недостаточно средств на балансе.');
+          }
+
+          const buyRes = await fetch(PAY_PROXY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: cleanUsername,
+              item: prod.name === 'admin_access' ? 'admin_panel' : prod.name,
+              price: price
+            })
+          });
+          const buyData = await buyRes.json().catch(() => ({}));
+          if (!buyRes.ok || !buyData.ok) {
+            throw new Error(buyData.error || 'Ошибка покупки');
+          }
+
+          setBalance(balData.balance - price);
           if (prod.name === 'admin_access') {
             localStorage.setItem(LS_ADMIN_ACCESS, '1');
             injectAdminButtonIfNeeded();
           }
           addHistory({
-            title: 'Покупка: ' + prod.title,
+            title: prod.title,
             amount: -price,
             date: nowStr(),
-            meta: currentUsername + ' · ' + email
+            meta: `@${cleanUsername}`
           });
 
-          const authUser = loadUser();
-          const botItem = prod.name === 'admin_access' ? 'admin_panel' : prod.name;
-          confirmPurchaseOnBot({
-            user_id: authUser && authUser.id ? authUser.id : undefined,
-            username: currentUsername || (authUser && authUser.username) || '',
-            item: botItem
-          }).catch((err) => console.error('[Proxy]', err));
-
+          closeTopupModal();
           pendingCheckoutProduct = null;
           selectedProduct = null;
-          pendingCode = null;
-          emailPay.disabled = false;
-          emailPay.textContent = original;
+          showPaidOverlay(`−${price.toLocaleString('ru-RU')} ₽`, `Покупка: ${prod.title}`);
+        } else {
+          const amount = prices.topup;
+          const cleanUsername = normalizeUsername((loadUser()?.username) || '');
+          if (!cleanUsername) throw new Error('Войдите через Telegram');
+
+          const res = await fetch(`${WORKER_ORIGIN}/api/site-purchase`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: cleanUsername, item: 'balance', amount })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Ошибка пополнения');
+
+          setBalance(getBalance() + amount);
+          addHistory({
+            title: 'Пополнение баланса',
+            amount: amount,
+            date: nowStr(),
+            meta: `@${cleanUsername}`
+          });
           closeTopupModal();
-          showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽', 'Оплата прошла');
-        }, 600);
-        return;
-      }
-
-      setTimeout(() => {
-        setBalance(getBalance() + prices.topup);
-        addHistory({
-          title: 'Пополнение по почте',
-          amount: prices.topup,
-          date: nowStr(),
-          meta: email
-        });
-
-        const authUser = loadUser();
-        confirmPurchaseOnBot({
-          user_id: authUser && authUser.id ? authUser.id : undefined,
-          username: (authUser && authUser.username) || '',
-          item: 'balance',
-          amount: prices.topup
-        }).catch((err) => console.error('[Proxy]', err));
-
-        pendingCode = null;
+          showPaidOverlay(`+${amount} ₽`, 'Баланс пополнен');
+        }
+      } catch (err) {
+        topupError.className = 'modal-error show';
+        topupError.textContent = err?.message || 'Ошибка';
+      } finally {
         emailPay.disabled = false;
         emailPay.textContent = original;
-        closeTopupModal();
-        showPaidOverlay('+' + prices.topup.toLocaleString('ru-RU') + ' ₽', 'Деньги поступят на баланс в течение 5 минут');
-      }, 600);
+      }
     });
 
     function showPaidOverlay(amountText, noteText) {
