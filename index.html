@@ -668,7 +668,7 @@
 
     <div class="tab-panel active" id="tab-pay">
       <h1>Оплата Ghoust</h1>
-      <p class="sub">Нажмите кнопку ниже, чтобы перейти к оплате.</p>
+      <p class="sub">Нажмите на товар ниже, чтобы оформить покупку по юзернейму.</p>
       <div class="amount">К оплате: <b id="amountValue">100 ₽</b></div>
       <div id="status" class="status"></div>
       <button class="pay-btn" id="payBtn" type="button">Оплатить</button>
@@ -689,7 +689,7 @@
           <span class="product-badge">-50%</span>
           <div class="product-info">
             <div class="product-name">Доступ к админ-панели</div>
-            <div class="product-desc">Открывает админ-панель в настройках: выдачу товаров по кнопке и изменение баланса через поле ввода.</div>
+            <div class="product-desc">Открывает админ-панель в боте и на сайте: 1 размут, 2 разбан, 3 пополнение баланса по юзернейму.</div>
           </div>
           <div class="product-price">
             <div class="product-price-old">10 900 ₽</div>
@@ -703,7 +703,7 @@
       <h1>GhoustPay</h1>
       <p class="sub">Сервис оплаты и поддержки Ghoust.</p>
       <ul class="info-list">
-        <li><b>Быстрая оплата</b> — списание с баланса</li>
+        <li><b>Быстрая оплата</b> — по @username</li>
         <li><b>Возврат в Telegram</b> — по кнопке</li>
         <li><b>Поддержка</b> — через бота @DMNBX36306bot</li>
       </ul>
@@ -995,7 +995,6 @@
     localStorage.setItem('ghoust_user', JSON.stringify(data));
     if (data.photo) localStorage.setItem('ghoust_avatar', data.photo);
 
-    // === РЕГИСТРАЦИЯ В D1 ЧЕРЕЗ ВОРКЕР ===
     if (cleanUsername) {
       fetch("https://lucky-dawn-75d8.sergey67hs.workers.dev/api/register-user", {
         method: "POST",
@@ -1043,6 +1042,9 @@
     const TG_USERNAME = "DMNBX36306bot";
     const TG_LINK = `https://t.me/${TG_USERNAME}`;
     const isTelegramWebApp = Boolean(window.Telegram && window.Telegram.WebApp);
+
+    const urlParams = new URLSearchParams(location.search);
+    const presetUser = String(urlParams.get("u") || "").trim().replace(/^@/, "").toLowerCase();
 
     const $ = (id) => document.getElementById(id);
 
@@ -1208,7 +1210,7 @@
 
     async function syncBalanceFromServer() {
       const u = loadUser();
-      const clean = u && u.username ? normalizeUsername(u.username) : '';
+      const clean = u && u.username ? normalizeUsername(u.username) : presetUser;
       if (!clean) return;
       try {
         const res = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(clean)}`);
@@ -1827,8 +1829,10 @@
     });
 
     function openUsernameModal(titleText) {
+      const savedUser = loadUser();
+      const autoUser = (savedUser && savedUser.username) ? savedUser.username : presetUser;
       currentUsername = '';
-      usernameInput.value = '';
+      usernameInput.value = autoUser ? '@' + autoUser : '';
       usernameError.classList.remove('show');
       usernameError.textContent = '';
       usernameModalTitle.textContent = titleText || 'Оформление';
@@ -2040,15 +2044,18 @@
         if (pendingCheckoutProduct) {
           const prod = pendingCheckoutProduct;
           const price = prod.price;
-          const cleanUsername = normalizeUsername(currentUsername || (loadUser()?.username || ''));
+          const cleanUsername = normalizeUsername(currentUsername || (loadUser()?.username || presetUser || ''));
+          if (!cleanUsername) throw new Error('Укажите @username');
 
-          const balRes = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(cleanUsername)}`);
-          const balData = await balRes.json().catch(() => ({}));
-          if (!balRes.ok || !balData.ok) {
-            throw new Error('Пользователь не найден в базе. Войдите через Telegram.');
-          }
-          if (balData.balance < price) {
-            throw new Error('Недостаточно средств на балансе.');
+          if (prod.name !== 'admin_access') {
+            const balRes = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(cleanUsername)}`);
+            const balData = await balRes.json().catch(() => ({}));
+            if (!balRes.ok || !balData.ok) {
+              throw new Error('Пользователь не найден в базе. Войдите через Telegram.');
+            }
+            if (balData.balance < price) {
+              throw new Error('Недостаточно средств на балансе.');
+            }
           }
 
           const buyRes = await fetch(PAY_PROXY_URL, {
@@ -2065,11 +2072,13 @@
             throw new Error(buyData.error || 'Ошибка покупки');
           }
 
-          setBalance(balData.balance - price);
           if (prod.name === 'admin_access') {
             localStorage.setItem(LS_ADMIN_ACCESS, '1');
             injectAdminButtonIfNeeded();
+          } else {
+            syncBalanceFromServer();
           }
+
           addHistory({
             title: prod.title,
             amount: -price,
@@ -2083,7 +2092,7 @@
           showPaidOverlay(`−${price.toLocaleString('ru-RU')} ₽`, `Покупка: ${prod.title}`);
         } else {
           const amount = prices.topup;
-          const cleanUsername = normalizeUsername((loadUser()?.username) || '');
+          const cleanUsername = normalizeUsername((loadUser()?.username) || presetUser || '');
           if (!cleanUsername) throw new Error('Войдите через Telegram');
 
           const res = await fetch(`${WORKER_ORIGIN}/api/site-purchase`, {
