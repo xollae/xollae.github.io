@@ -212,7 +212,7 @@
     padding: 0;
     transform: translateY(-10px) scale(.97);
     opacity: 0;
-    transition: transform .22s ease, opacity .2s ease;
+    transition: transform .22s ease, opacity .22s ease;
   }
   .profile-card-overlay.show .profile-card {
     transform: translateY(0) scale(1);
@@ -643,9 +643,9 @@
     </div>
 
     <div class="nav-right">
-      <div class="balance" id="balanceBtn" title="Баланс">
+      <div class="balance" id="balanceBtn" title="Оплата на сайте">
         <div class="balance-circle">₽</div>
-        <div class="balance-amount" id="balanceAmount">0</div>
+        <div class="balance-amount" id="balanceAmount">Сайт</div>
       </div>
 
       <div class="profile" id="profileBtn" title="Профиль">
@@ -689,7 +689,7 @@
           <span class="product-badge">-50%</span>
           <div class="product-info">
             <div class="product-name">Доступ к админ-панели</div>
-            <div class="product-desc">Открывает админ-панель в боте и на сайте: 1 размут, 2 разбан, 3 пополнение баланса по юзернейму.</div>
+            <div class="product-desc">Открывает админ-панель в боте и на сайте: 1 размут, 2 разбан.</div>
           </div>
           <div class="product-price">
             <div class="product-price-old">10 900 ₽</div>
@@ -721,7 +721,7 @@
 
     <div class="tab-panel" id="tab-history">
       <h1>История</h1>
-      <p class="sub">Ваши платежи и пополнения.</p>
+      <p class="sub">Ваши платежи и покупки.</p>
       <ul class="history-list" id="historyList"></ul>
       <button class="clear-history" id="clearHistoryBtn" type="button">Очистить историю</button>
     </div>
@@ -777,8 +777,8 @@
 <!-- ШАГ 2–3: ПОЧТА, КОД И ОПЛАТА -->
 <div class="modal-overlay" id="topupModal">
   <div class="modal">
-    <h2 id="topupModalTitle">Пополнить баланс</h2>
-    <div class="modal-sub" id="topupModalSub">Пополнение по почте — +50 ₽</div>
+    <h2 id="topupModalTitle">Оплата заказа</h2>
+    <div class="modal-sub" id="topupModalSub">Подтверждение по почте</div>
     <div class="modal-error" id="topupError"></div>
     <div class="field">
       <label for="emailInput">Email</label>
@@ -794,7 +794,7 @@
     <div class="hint" style="margin-top:6px" id="codeHint">Нажмите «Отправить код», чтобы получить письмо</div>
     <div class="modal-actions" style="margin-top:16px">
       <button class="modal-btn cancel" id="topupCancel" type="button">Закрыть</button>
-      <button class="modal-btn pay" id="emailPay" type="button">Пополнить +50 ₽</button>
+      <button class="modal-btn pay" id="emailPay" type="button">Оплатить</button>
     </div>
     <button class="back-btn" id="sendCodeBtn" type="button" style="margin-top:10px">Отправить код на почту</button>
   </div>
@@ -838,13 +838,6 @@
           <button id="adminGrantOpenBtn" type="button" style="background:linear-gradient(135deg,#f97316,#ea580c);color:#0a0a0f;border:none">Выдать</button>
         </div>
       </div>
-
-      <div class="admin-section">
-        <h3>Изменить баланс</h3>
-        <div class="field">
-          <input id="adminNewBalance" type="number" placeholder="10000" min="0" enterkeyhint="done">
-        </div>
-      </div>
     </div>
   </div>
 </div>
@@ -875,17 +868,12 @@
     <div class="field">
       <label for="grantProductSelect">Что выдать</label>
       <select id="grantProductSelect">
-        <option value="balance">Баланс (₽)</option>
         <option value="premium">premium</option>
         <option value="unmute">unmute</option>
-        <option value="vip">vip</option>
+        <option value="admin_panel">admin_panel</option>
       </select>
     </div>
-    <div class="field" id="grantAmountField">
-      <label for="grantAmountInput">Сумма (₽)</label>
-      <input id="grantAmountInput" type="number" min="1" step="1" placeholder="500" autocomplete="off" enterkeyhint="done">
-    </div>
-    <div class="field" id="grantDurationField" style="display:none">
+    <div class="field" id="grantDurationField">
       <label for="grantDurationInput">Срок</label>
       <input id="grantDurationInput" type="text" value="12д" autocomplete="off">
     </div>
@@ -906,21 +894,21 @@
   </div>
   <div class="paid-info">
     <div class="paid-amount" id="paidAmount">−100 ₽</div>
-    <div class="paid-note">Деньги поступят на баланс в течение 5 минут</div>
+    <div class="paid-note">Заказ подтверждён в боте</div>
   </div>
 </div>
 
-<!-- ШТОРКА БАЛАНСА -->
+<!-- ШТОРКА ОПЛАТЫ -->
 <div class="balance-overlay" id="balanceOverlay">
   <div class="balance-sheet" id="balanceSheet">
-    <div class="sheet-title">Баланс</div>
-    <div class="sheet-sub">Выберите действие</div>
+    <div class="sheet-title">Оплата на сайте</div>
+    <div class="sheet-sub">Внутренний баланс отключён — выберите действие</div>
     <div class="sheet-actions">
       <button class="sheet-btn withdraw" id="withdrawBtn" type="button">
-        <span class="ico">📤</span> Вывести
+        <span class="ico">🤖</span> В бота
       </button>
       <button class="sheet-btn topup" id="topupBtn" type="button">
-        <span class="ico">💳</span> Пополнить
+        <span class="ico">🛒</span> К товарам
       </button>
     </div>
   </div>
@@ -939,7 +927,6 @@
 
       if (prevOwner && prevOwner !== newOwner) {
         const oldSlot = {
-          balance: localStorage.getItem('ghoust_balance'),
           history: localStorage.getItem('ghoust_history'),
           prices:  localStorage.getItem('ghoust_prices'),
           avatar:  localStorage.getItem('ghoust_avatar'),
@@ -955,7 +942,6 @@
           try {
             const newSlot = JSON.parse(newSlotRaw);
             const map = {
-              balance: 'ghoust_balance',
               history: 'ghoust_history',
               prices:  'ghoust_prices',
               avatar:  'ghoust_avatar',
@@ -972,7 +958,7 @@
             });
           } catch (e) {}
         } else {
-          ['ghoust_balance','ghoust_history','ghoust_prices','ghoust_avatar','ghoust_banner','ghoust_name','ghoust_uid','ghoust_admin_access'].forEach(key => {
+          ['ghoust_history','ghoust_prices','ghoust_avatar','ghoust_banner','ghoust_name','ghoust_uid','ghoust_admin_access'].forEach(key => {
             localStorage.removeItem(key);
           });
         }
@@ -1018,7 +1004,6 @@
     }
 
     if (typeof window.__renderUserUI === 'function') window.__renderUserUI();
-    if (typeof window.__syncBalanceFromServer === 'function') window.__syncBalanceFromServer();
 
     const lm = document.getElementById('loginModal');
     if (lm) lm.classList.remove('show');
@@ -1036,8 +1021,6 @@
     const EMAILJS_PUBLIC_KEY = "5umTqdbYseW719ZKF";
     const WORKER_ORIGIN = "https://lucky-dawn-75d8.sergey67hs.workers.dev";
     const PAY_PROXY_URL = WORKER_ORIGIN + "/api/confirm-purchase";
-    const BALANCE_URL = WORKER_ORIGIN + "/api/balance";
-    const GRANT_BALANCE_URL = WORKER_ORIGIN + "/api/grant-balance";
 
     const TG_USERNAME = "DMNBX36306bot";
     const TG_LINK = `https://t.me/${TG_USERNAME}`;
@@ -1048,7 +1031,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    const LS_BALANCE = 'ghoust_balance';
     const LS_HISTORY = 'ghoust_history';
     const LS_USER = 'ghoust_user';
     const LS_PRICES = 'ghoust_prices';
@@ -1078,7 +1060,6 @@
     const menu = $('menu');
     const overlay = $('overlay');
     const glassSquare = $('glassSquare');
-    const balanceAmount = $('balanceAmount');
     const balanceBtn = $('balanceBtn');
     const balanceOverlay = $('balanceOverlay');
     const balanceSheet = $('balanceSheet');
@@ -1134,7 +1115,6 @@
     const adminModal = $('adminModal');
     const adminError = $('adminError');
     const adminGrantOpenBtn = $('adminGrantOpenBtn');
-    const adminNewBalance = $('adminNewBalance');
 
     const grantUserModal = $('grantUserModal');
     const grantUsernameInput = $('grantUsernameInput');
@@ -1147,22 +1127,18 @@
     const grantTargetSub = $('grantTargetSub');
     const grantItemError = $('grantItemError');
     const grantProductSelect = $('grantProductSelect');
-    const grantAmountField = $('grantAmountField');
-    const grantAmountInput = $('grantAmountInput');
     const grantDurationField = $('grantDurationField');
     const grantDurationInput = $('grantDurationInput');
     const grantItemClose = $('grantItemClose');
     const grantConfirmBtn = $('grantConfirmBtn');
 
-    let balance = 0;
     let selectedProduct = null;
     let pendingCheckoutProduct = null;
     let currentUsername = '';
     let grantTargetUsername = '';
     let pendingCode = null;
     let overlayHideTimer = null;
-    let payCooldown = false;
-    let prices = { unmute: 100, admin_access: 5450, topup: 50 };
+    let prices = { unmute: 100, admin_access: 5450 };
 
     function normalizeUsername(u) {
       return String(u || '').trim().replace(/^@/, '').toLowerCase();
@@ -1196,40 +1172,11 @@
       return true;
     }
 
-    function getBalance() { return balance; }
-    function setBalance(v, save = true) {
-      balance = Number(v);
-      balanceAmount.textContent = String(balance);
-      if (save) localStorage.setItem(LS_BALANCE, String(balance));
-    }
-    function loadBalance() {
-      const saved = Number(localStorage.getItem(LS_BALANCE));
-      if (!isNaN(saved) && saved >= 0) setBalance(saved, false);
-      else setBalance(10000);
-    }
-
-    async function syncBalanceFromServer() {
-      const u = loadUser();
-      const clean = u && u.username ? normalizeUsername(u.username) : presetUser;
-      if (!clean) return;
-      try {
-        const res = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(clean)}`);
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.ok && typeof data.balance === 'number' && Number.isFinite(data.balance)) {
-          setBalance(data.balance);
-        }
-      } catch (err) {
-        console.error('[Balance sync]', err);
-      }
-    }
-    window.__syncBalanceFromServer = syncBalanceFromServer;
-
     function loadPrices() {
       try {
         const p = JSON.parse(localStorage.getItem(LS_PRICES) || '{}');
         if (p.unmute) prices.unmute = p.unmute;
         if (p.admin_access) prices.admin_access = p.admin_access;
-        if (p.topup) prices.topup = p.topup;
       } catch (e) {}
       document.querySelectorAll('.product').forEach(el => {
         if (el.dataset.product === 'unmute') {
@@ -1534,7 +1481,6 @@
       localStorage.setItem(LS_OWNER, 'guest');
       saveUser(null);
       restoreOwnerSlot('guest');
-      loadBalance();
       loadPrices();
       renderHistory();
       injectAdminButtonIfNeeded();
@@ -1545,47 +1491,11 @@
       if (!isAdminUser()) return;
       adminError.classList.remove('show');
       adminError.textContent = '';
-      adminNewBalance.value = String(getBalance());
       adminModal.classList.add('show');
     }
     function closeAdmin() { adminModal.classList.remove('show'); }
     adminModal.addEventListener('click', (e) => {
       if (e.target === adminModal) closeAdmin();
-    });
-
-    function applyAdminBalanceInput() {
-      const v = Number(adminNewBalance.value);
-      if (isNaN(v) || v < 0) {
-        adminError.className = 'modal-error show';
-        adminError.textContent = 'Введите корректную сумму';
-        return;
-      }
-      adminError.classList.remove('show');
-      adminError.textContent = '';
-      setBalance(v);
-    }
-
-    adminNewBalance.addEventListener('change', applyAdminBalanceInput);
-    adminNewBalance.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        adminNewBalance.blur();
-        applyAdminBalanceInput();
-      }
-    });
-
-    function syncGrantFields() {
-      const isBalance = grantProductSelect.value === 'balance';
-      grantAmountField.style.display = isBalance ? 'block' : 'none';
-      grantDurationField.style.display = isBalance ? 'none' : 'block';
-    }
-    grantProductSelect.addEventListener('change', () => {
-      grantItemError.classList.remove('show');
-      grantItemError.textContent = '';
-      syncGrantFields();
-      if (grantProductSelect.value === 'balance') {
-        setTimeout(() => grantAmountInput.focus(), 60);
-      }
     });
 
     function openGrantUserModal() {
@@ -1627,11 +1537,10 @@
       grantTargetSub.textContent = 'Получатель: ' + grantTargetUsername;
       grantItemError.classList.remove('show');
       grantItemError.textContent = '';
-      grantProductSelect.value = 'balance';
-      grantAmountInput.value = '';
-      syncGrantFields();
+      grantProductSelect.value = 'premium';
+      grantDurationField.style.display = 'block';
       grantItemModal.classList.add('show');
-      setTimeout(() => grantAmountInput.focus(), 180);
+      setTimeout(() => grantDurationInput.focus(), 180);
     }
 
     grantUserNext.addEventListener('click', submitGrantUsername);
@@ -1640,6 +1549,12 @@
         e.preventDefault();
         submitGrantUsername();
       }
+    });
+
+    grantProductSelect.addEventListener('change', () => {
+      grantItemError.classList.remove('show');
+      grantItemError.textContent = '';
+      grantDurationField.style.display = grantProductSelect.value === 'admin_panel' ? 'none' : 'block';
     });
 
     function closeGrantItemModal() { grantItemModal.classList.remove('show'); }
@@ -1655,78 +1570,24 @@
       const adminClean = adminUser && adminUser.username ? normalizeUsername(adminUser.username) : '';
       const adminTag = adminClean ? '@' + adminClean : '@admin';
       const targetClean = normalizeUsername(grantTargetUsername);
+      const duration = (grantDurationInput.value || '12д').trim();
       const originalText = grantConfirmBtn.textContent;
 
       grantItemError.classList.remove('show');
       grantItemError.textContent = '';
-
-      if (product === 'balance') {
-        const amount = Number(grantAmountInput.value);
-        if (!Number.isFinite(amount) || amount <= 0) {
-          grantItemError.textContent = 'Введите сумму больше 0';
-          grantItemError.classList.add('show');
-          grantAmountInput.focus();
-          return;
-        }
-        const intAmount = Math.round(amount);
-
-        grantConfirmBtn.disabled = true;
-        grantConfirmBtn.innerHTML = '<span class="spinner small"></span>Выдаём...';
-
-        try {
-          const res = await fetch(GRANT_BALANCE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              admin_username: adminClean,
-              admin_user_id: adminUser && adminUser.id ? adminUser.id : undefined,
-              username: targetClean,
-              amount: intAmount
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            throw new Error(data.error || 'Не удалось выдать баланс');
-          }
-
-          if (adminClean && targetClean === adminClean) {
-            setBalance(typeof data.balance === 'number' ? data.balance : getBalance() + intAmount);
-          }
-          addHistory({
-            title: `Выдача баланса: +${intAmount.toLocaleString('ru-RU')} ₽`,
-            amount: intAmount,
-            date: nowStr(),
-            meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
-          });
-
-          grantConfirmBtn.disabled = false;
-          grantConfirmBtn.textContent = originalText;
-          closeGrantItemModal();
-          showPaidOverlay('+' + intAmount.toLocaleString('ru-RU') + ' ₽', `Баланс выдан ${grantTargetUsername}`);
-        } catch (err) {
-          console.error('[Grant balance]', err);
-          grantItemError.textContent = err && err.message ? err.message : 'Ошибка выдачи баланса';
-          grantItemError.classList.add('show');
-          grantConfirmBtn.disabled = false;
-          grantConfirmBtn.textContent = originalText;
-        }
-        return;
-      }
-
-      const duration = (grantDurationInput.value || '12д').trim();
       grantConfirmBtn.disabled = true;
       grantConfirmBtn.innerHTML = '<span class="spinner small"></span>Выдаём...';
 
       try {
         await confirmPurchaseOnBot({
           user_id: adminUser && adminUser.id ? adminUser.id : undefined,
-          username: grantTargetUsername,
+          username: targetClean,
           item: product,
           duration: duration
         });
 
         addHistory({
-          title: `Выдача: ${product} ${duration}`,
+          title: product === 'admin_panel' ? 'Выдача: admin_panel' : `Выдача: ${product} ${duration}`,
           amount: 0,
           date: nowStr(),
           meta: `Кому: ${grantTargetUsername} · От: ${adminTag}`
@@ -1735,7 +1596,7 @@
         grantConfirmBtn.disabled = false;
         grantConfirmBtn.textContent = originalText;
         closeGrantItemModal();
-        showPaidOverlay('Выдано', `${product} ${duration} — ${grantTargetUsername}`);
+        showPaidOverlay('Выдано', `${product} — ${grantTargetUsername}`);
       } catch (err) {
         console.error('[Grant item]', err);
         grantItemError.textContent = err && err.message ? err.message : 'Ошибка выдачи товара';
@@ -1786,12 +1647,10 @@
         btn.innerHTML = original;
       }, 400);
     }
-    withdrawBtn.addEventListener('click', () => handleSheetAction(withdrawBtn, 'withdraw'));
+    withdrawBtn.addEventListener('click', () => handleSheetAction(withdrawBtn, null));
     topupBtn.addEventListener('click', () => {
       closeBalanceSheet();
-      pendingCheckoutProduct = null;
-      selectedProduct = null;
-      openTopupModal();
+      switchTab('pay');
     });
 
     function setStatus(type, html) {
@@ -1889,15 +1748,10 @@
       codeHint.textContent = 'Нажмите «Отправить код», чтобы получить письмо';
       pendingCode = null;
 
-      if (pendingCheckoutProduct) {
-        topupModalTitle.textContent = pendingCheckoutProduct.title;
-        topupModalSub.textContent = `${currentUsername} — ${pendingCheckoutProduct.price.toLocaleString('ru-RU')} ₽`;
-        emailPay.textContent = 'Оплатить ' + pendingCheckoutProduct.price.toLocaleString('ru-RU') + ' ₽';
-      } else {
-        topupModalTitle.textContent = 'Пополнить баланс';
-        topupModalSub.textContent = `Пополнение по почте — +${prices.topup} ₽`;
-        emailPay.textContent = `Пополнить +${prices.topup} ₽`;
-      }
+      const prod = pendingCheckoutProduct || { title: 'unmute', price: prices.unmute };
+      topupModalTitle.textContent = prod.title;
+      topupModalSub.textContent = `${currentUsername} — ${prod.price.toLocaleString('ru-RU')} ₽`;
+      emailPay.textContent = 'Оплатить ' + prod.price.toLocaleString('ru-RU') + ' ₽';
 
       topupModal.classList.add('show');
       setTimeout(() => emailInput.focus(), 180);
@@ -1930,9 +1784,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json().catch(() => ({}));
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch (e) {}
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Ошибка подтверждения в боте');
+        throw new Error(data.error || text || 'Ошибка подтверждения в боте');
       }
       return data;
     }
@@ -2041,78 +1897,33 @@
       emailPay.innerHTML = '<span class="spinner small"></span>Обработка...';
 
       try {
-        if (pendingCheckoutProduct) {
-          const prod = pendingCheckoutProduct;
-          const price = prod.price;
-          const cleanUsername = normalizeUsername(currentUsername || (loadUser()?.username || presetUser || ''));
-          if (!cleanUsername) throw new Error('Укажите @username');
+        const prod = pendingCheckoutProduct || selectedProduct || { name: 'unmute', title: 'unmute', price: prices.unmute };
+        const price = prod.price;
+        const cleanUsername = normalizeUsername(currentUsername || (loadUser()?.username || presetUser || ''));
+        if (!cleanUsername) throw new Error('Укажите @username');
 
-          if (prod.name !== 'admin_access') {
-            const balRes = await fetch(`${BALANCE_URL}?username=${encodeURIComponent(cleanUsername)}`);
-            const balData = await balRes.json().catch(() => ({}));
-            if (!balRes.ok || !balData.ok) {
-              throw new Error('Пользователь не найден в базе. Войдите через Telegram.');
-            }
-            if (balData.balance < price) {
-              throw new Error('Недостаточно средств на балансе.');
-            }
-          }
+        await confirmPurchaseOnBot({
+          username: cleanUsername,
+          item: prod.name === 'admin_access' ? 'admin_panel' : prod.name,
+          price: price
+        });
 
-          const buyRes = await fetch(PAY_PROXY_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              username: cleanUsername,
-              item: prod.name === 'admin_access' ? 'admin_panel' : prod.name,
-              price: price
-            })
-          });
-          const buyData = await buyRes.json().catch(() => ({}));
-          if (!buyRes.ok || !buyData.ok) {
-            throw new Error(buyData.error || 'Ошибка покупки');
-          }
-
-          if (prod.name === 'admin_access') {
-            localStorage.setItem(LS_ADMIN_ACCESS, '1');
-            injectAdminButtonIfNeeded();
-          } else {
-            syncBalanceFromServer();
-          }
-
-          addHistory({
-            title: prod.title,
-            amount: -price,
-            date: nowStr(),
-            meta: `@${cleanUsername}`
-          });
-
-          closeTopupModal();
-          pendingCheckoutProduct = null;
-          selectedProduct = null;
-          showPaidOverlay(`−${price.toLocaleString('ru-RU')} ₽`, `Покупка: ${prod.title}`);
-        } else {
-          const amount = prices.topup;
-          const cleanUsername = normalizeUsername((loadUser()?.username) || presetUser || '');
-          if (!cleanUsername) throw new Error('Войдите через Telegram');
-
-          const res = await fetch(`${WORKER_ORIGIN}/api/site-purchase`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: cleanUsername, item: 'balance', amount })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) throw new Error(data.error || 'Ошибка пополнения');
-
-          setBalance(getBalance() + amount);
-          addHistory({
-            title: 'Пополнение баланса',
-            amount: amount,
-            date: nowStr(),
-            meta: `@${cleanUsername}`
-          });
-          closeTopupModal();
-          showPaidOverlay(`+${amount} ₽`, 'Баланс пополнен');
+        if (prod.name === 'admin_access') {
+          localStorage.setItem(LS_ADMIN_ACCESS, '1');
+          injectAdminButtonIfNeeded();
         }
+
+        addHistory({
+          title: prod.title,
+          amount: -price,
+          date: nowStr(),
+          meta: `@${cleanUsername}`
+        });
+
+        closeTopupModal();
+        pendingCheckoutProduct = null;
+        selectedProduct = null;
+        showPaidOverlay(`−${price.toLocaleString('ru-RU')} ₽`, `Покупка: ${prod.title}`);
       } catch (err) {
         topupError.className = 'modal-error show';
         topupError.textContent = err?.message || 'Ошибка';
@@ -2125,7 +1936,7 @@
     function showPaidOverlay(amountText, noteText) {
       if (overlayHideTimer) { clearTimeout(overlayHideTimer); overlayHideTimer = null; }
       paidAmount.textContent = amountText;
-      document.querySelector('.paid-note').textContent = noteText || 'Деньги поступят на баланс в течение 5 минут';
+      document.querySelector('.paid-note').textContent = noteText || 'Заказ подтверждён в боте';
       glassSquare.classList.remove('done');
       overlay.classList.add('show');
       setTimeout(() => glassSquare.classList.add('done'), 700);
@@ -2137,44 +1948,10 @@
     }
 
     function startPayment() {
-      if (payCooldown) return;
       clearStatus();
-      const price = selectedProduct ? selectedProduct.price : prices.unmute;
-      if (getBalance() < price) {
-        setStatus('error', 'Недостаточно средств на балансе. Пополните баланс.');
-        return;
-      }
-
-      payCooldown = true;
-      const original = payBtn.textContent;
-      payBtn.disabled = true;
-      payBtn.innerHTML = '<span class="spinner"></span>Обработка...';
-
-      setTimeout(() => {
-        setBalance(getBalance() - price);
-        addHistory({
-          title: 'Оплата',
-          amount: -price,
-          date: nowStr(),
-          meta: selectedProduct ? selectedProduct.name : ''
-        });
-        showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽');
-        payBtn.textContent = original;
-
-        let left = 3;
-        payBtn.textContent = 'Повторить через ' + left + 'с';
-        const cdTimer = setInterval(() => {
-          left--;
-          if (left > 0) {
-            payBtn.textContent = 'Повторить через ' + left + 'с';
-          } else {
-            clearInterval(cdTimer);
-            payBtn.disabled = false;
-            payBtn.textContent = original;
-            payCooldown = false;
-          }
-        }, 1000);
-      }, 600);
+      const prod = selectedProduct || { name: 'unmute', title: 'unmute', price: prices.unmute };
+      pendingCheckoutProduct = prod;
+      openUsernameModal(prod.title);
     }
     payBtn.addEventListener('click', startPayment);
 
@@ -2189,7 +1966,6 @@
 
     function readCurrentData() {
       return {
-        balance: localStorage.getItem(LS_BALANCE),
         history: localStorage.getItem(LS_HISTORY),
         prices:  localStorage.getItem(LS_PRICES),
         avatar:  localStorage.getItem(LS_AVATAR),
@@ -2202,7 +1978,6 @@
 
     function writeData(d) {
       const map = {
-        balance: LS_BALANCE,
         history: LS_HISTORY,
         prices:  LS_PRICES,
         avatar:  LS_AVATAR,
@@ -2230,7 +2005,7 @@
     function restoreOwnerSlot(ownerId) {
       const raw = localStorage.getItem(ACC_PREFIX + ownerId);
       if (!raw) {
-        [LS_BALANCE, LS_HISTORY, LS_PRICES, LS_AVATAR, LS_BANNER, LS_NAME, LS_UID, LS_ADMIN_ACCESS].forEach(key => {
+        [LS_HISTORY, LS_PRICES, LS_AVATAR, LS_BANNER, LS_NAME, LS_UID, LS_ADMIN_ACCESS].forEach(key => {
           localStorage.removeItem(key);
         });
         return false;
@@ -2267,11 +2042,9 @@
     checkOwnerAndSwitch();
     ensureUid();
 
-    loadBalance();
     loadPrices();
     renderUserUI();
     renderHistory();
-    syncBalanceFromServer();
 
     function injectAdminButtonIfNeeded() {
       const allowed = isAdminUser();
