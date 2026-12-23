@@ -1144,6 +1144,10 @@
       return String(u || '').trim().replace(/^@/, '').toLowerCase();
     }
 
+    function isValidUsername(u) {
+      return /^[a-zA-Z0-9_]{3,32}$/.test(normalizeUsername(u));
+    }
+
     function loadKnownUsers() {
       try {
         const list = JSON.parse(localStorage.getItem(LS_KNOWN_USERS) || '[]');
@@ -1166,10 +1170,6 @@
           localStorage.setItem(LS_KNOWN_USERS, JSON.stringify(list));
         }
       } catch (e) {}
-    }
-
-    function isUserInSiteDb() {
-      return true;
     }
 
     function loadPrices() {
@@ -1479,6 +1479,7 @@
       if (!loadUser()) return;
       archiveCurrentOwner();
       localStorage.setItem(LS_OWNER, 'guest');
+      localStorage.removeItem(LS_ADMIN_ACCESS);
       saveUser(null);
       restoreOwnerSlot('guest');
       loadPrices();
@@ -1503,7 +1504,8 @@
       grantUsernameInput.value = '';
       grantUserError.classList.remove('show');
       grantUserError.textContent = '';
-      grantKnownHint.textContent = '';
+      const known = loadKnownUsers();
+      grantKnownHint.textContent = known.length ? 'Недавние: @' + known.slice(-3).join(', @') : '';
       grantUserModal.classList.add('show');
       setTimeout(() => grantUsernameInput.focus(), 180);
     }
@@ -1521,17 +1523,12 @@
     function submitGrantUsername() {
       const raw = grantUsernameInput.value.trim();
       grantUsernameInput.blur();
-      if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(raw)) {
-        grantUserError.textContent = 'Введите корректный @username';
+      if (!isValidUsername(raw)) {
+        grantUserError.textContent = 'Введите корректный @username (3–32 символа)';
         grantUserError.classList.add('show');
         return;
       }
       const clean = normalizeUsername(raw);
-      if (!isUserInSiteDb(clean)) {
-        grantUserError.textContent = '@' + clean + ' не найден';
-        grantUserError.classList.add('show');
-        return;
-      }
       grantTargetUsername = '@' + clean;
       closeGrantUserModal();
       grantTargetSub.textContent = 'Получатель: ' + grantTargetUsername;
@@ -1722,7 +1719,7 @@
         usernameInput.focus();
         return;
       }
-      if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(username)) {
+      if (!isValidUsername(username)) {
         usernameError.textContent = 'Некорректный юзернейм. Пример: @durov';
         usernameError.classList.add('show');
         usernameInput.focus();
