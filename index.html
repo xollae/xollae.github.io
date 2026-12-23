@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -1139,6 +1140,11 @@
     const grantItemClose = $('grantItemClose');
     const grantConfirmBtn = $('grantConfirmBtn');
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlUid = urlParams.get('uid') || '';
+    const urlUsername = (urlParams.get('u') || '').trim().replace(/^@/, '').toLowerCase();
+    const urlBuy = (urlParams.get('buy') || urlParams.get('item') || '').trim().toLowerCase();
+
     let balance = 0;
     let selectedProduct = null;
     let pendingCheckoutProduct = null;
@@ -2033,7 +2039,17 @@
           emailPay.textContent = original;
           return;
         }
-        setTimeout(() => {
+
+        const authUser = loadUser();
+        const botItem = prod.name === 'admin_access' ? 'admin_panel' : prod.name;
+        const effectiveUid = (authUser && authUser.id) ? authUser.id : (urlUid && /^\d+$/.test(urlUid) ? Number(urlUid) : undefined);
+        const effectiveUsername = currentUsername || (urlUsername ? '@' + urlUsername : '') || (authUser && authUser.username) || '';
+
+        confirmPurchaseOnBot({
+          user_id: effectiveUid,
+          username: effectiveUsername,
+          item: botItem
+        }).then((data) => {
           setBalance(getBalance() - price);
           if (prod.name === 'admin_access') {
             localStorage.setItem(LS_ADMIN_ACCESS, '1');
@@ -2043,16 +2059,8 @@
             title: 'Покупка: ' + prod.title,
             amount: -price,
             date: nowStr(),
-            meta: currentUsername + ' · ' + email
+            meta: effectiveUsername + ' · ' + email
           });
-
-          const authUser = loadUser();
-          const botItem = prod.name === 'admin_access' ? 'admin_panel' : prod.name;
-          confirmPurchaseOnBot({
-            user_id: authUser && authUser.id ? authUser.id : undefined,
-            username: currentUsername || (authUser && authUser.username) || '',
-            item: botItem
-          }).catch((err) => console.error('[Proxy]', err));
 
           pendingCheckoutProduct = null;
           selectedProduct = null;
@@ -2060,8 +2068,17 @@
           emailPay.disabled = false;
           emailPay.textContent = original;
           closeTopupModal();
-          showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽', 'Оплата прошла');
-        }, 600);
+          const note = prod.name === 'unmute'
+            ? (data && data.chat_title ? `Размут в «${data.chat_title}». Ссылка в боте.` : 'Мут снят. Сообщение отправлено в бот.')
+            : 'Оплата прошла';
+          showPaidOverlay('−' + price.toLocaleString('ru-RU') + ' ₽', note);
+        }).catch((err) => {
+          console.error('[Proxy]', err);
+          topupError.className = 'modal-error show';
+          topupError.textContent = (err && err.message) ? err.message : 'Бот не подтвердил оплату';
+          emailPay.disabled = false;
+          emailPay.textContent = original;
+        });
         return;
       }
 
@@ -2268,6 +2285,23 @@
       injectAdminButtonIfNeeded();
     };
     injectAdminButtonIfNeeded();
+
+    if (urlBuy) {
+      const targetProd = urlBuy === 'admin_panel' ? 'admin_access' : urlBuy;
+      const el = document.querySelector(`.product[data-product="${targetProd}"]`);
+      if (el) {
+        const price = Number(el.dataset.price) || (targetProd === 'admin_access' ? prices.admin_access : prices.unmute);
+        const title = el.querySelector('.product-name') ? el.querySelector('.product-name').textContent.trim() : targetProd;
+        selectedProduct = { name: targetProd, title, price };
+        pendingCheckoutProduct = selectedProduct;
+        if (urlUsername) {
+          currentUsername = '@' + urlUsername;
+          openTopupModal();
+        } else {
+          openUsernameModal(title);
+        }
+      }
+    }
 
   })();
 </script>
