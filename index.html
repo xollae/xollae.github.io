@@ -490,14 +490,6 @@
   .field textarea { resize: vertical; min-height: 70px; }
   .field .hint { font-size: 12px; color: var(--text-3); margin-top: 6px; }
 
-  .presets { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .preset {
-    flex: 1; min-width: 64px; padding: 10px; border-radius: 10px;
-    border: 1.5px solid var(--border); background: var(--surface-2);
-    font-size: 14px; font-weight: 700; color: var(--text-2); cursor: pointer;
-  }
-  .preset.active { border-color: var(--accent); background: var(--accent-2); color: var(--accent); }
-
   .modal-error {
     display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px;
     background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
@@ -651,9 +643,9 @@
     </div>
 
     <div class="nav-right">
-      <div class="balance" id="balanceBtn" title="Баланс">
+      <div class="balance" id="balanceBtn" title="Оплата на сайте">
         <div class="balance-circle">₽</div>
-        <div class="balance-amount" id="balanceAmount">0 ₽</div>
+        <div class="balance-amount" id="balanceAmount">Сайт</div>
       </div>
 
       <div class="profile" id="profileBtn" title="Профиль">
@@ -729,7 +721,7 @@
 
     <div class="tab-panel" id="tab-history">
       <h1>История</h1>
-      <p class="sub">Ваши платежи, пополнения и выводы.</p>
+      <p class="sub">Ваши платежи и покупки.</p>
       <ul class="history-list" id="historyList"></ul>
       <button class="clear-history" id="clearHistoryBtn" type="button">Очистить историю</button>
     </div>
@@ -764,58 +756,6 @@
 </div>
 
 <input type="file" id="bannerFileInput" accept="image/*" style="display:none">
-
-<!-- ПОПОЛНЕНИЕ БАЛАНСА -->
-<div class="modal-overlay" id="balanceTopupModal">
-  <div class="modal">
-    <h2>Пополнение баланса</h2>
-    <div class="modal-sub">Выберите сумму или введите свою</div>
-    <div class="modal-error" id="balanceTopupError"></div>
-    <div class="presets">
-      <button class="preset" type="button" data-val="100">100 ₽</button>
-      <button class="preset" type="button" data-val="500">500 ₽</button>
-      <button class="preset" type="button" data-val="1000">1 000 ₽</button>
-      <button class="preset" type="button" data-val="5500">5 500 ₽</button>
-    </div>
-    <div class="field">
-      <label for="balanceTopupInput">Сумма (₽)</label>
-      <input id="balanceTopupInput" type="number" min="1" step="1" placeholder="Например, 500">
-    </div>
-    <div class="modal-actions">
-      <button class="modal-btn cancel" id="balanceTopupCancel" type="button">Отмена</button>
-      <button class="modal-btn pay" id="balanceTopupConfirm" type="button">Пополнить</button>
-    </div>
-  </div>
-</div>
-
-<!-- ВЫВОД БАЛАНСА -->
-<div class="modal-overlay" id="withdrawModal">
-  <div class="modal">
-    <h2>Вывод средств</h2>
-    <div class="modal-sub" id="withdrawSub">Доступно: 0 ₽</div>
-    <div class="modal-error" id="withdrawError"></div>
-    <div class="field">
-      <label for="withdrawMethod">Способ вывода</label>
-      <select id="withdrawMethod">
-        <option value="ЮMoney">ЮMoney</option>
-        <option value="СБП">СБП</option>
-        <option value="Карта">Банковская карта</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="withdrawRequisites">Реквизиты</label>
-      <input id="withdrawRequisites" type="text" placeholder="Кошелёк, телефон или карта" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="withdrawAmount">Сумма (₽)</label>
-      <input id="withdrawAmount" type="number" min="1" step="1" placeholder="Например, 500">
-    </div>
-    <div class="modal-actions">
-      <button class="modal-btn cancel" id="withdrawCancel" type="button">Отмена</button>
-      <button class="modal-btn pay" id="withdrawConfirm" type="button">Вывести</button>
-    </div>
-  </div>
-</div>
 
 <!-- ШАГ 1: ЮЗЕРНЕЙМ (ПОКУПКА) -->
 <div class="modal-overlay" id="usernameModal">
@@ -958,17 +898,17 @@
   </div>
 </div>
 
-<!-- ШТОРКА БАЛАНСА -->
+<!-- ШТОРКА ОПЛАТЫ -->
 <div class="balance-overlay" id="balanceOverlay">
   <div class="balance-sheet" id="balanceSheet">
-    <div class="sheet-title">Баланс</div>
-    <div class="sheet-sub" id="sheetBalanceSub">Текущий баланс: 0 ₽</div>
+    <div class="sheet-title">Оплата на сайте</div>
+    <div class="sheet-sub">Внутренний баланс отключён — выберите действие</div>
     <div class="sheet-actions">
       <button class="sheet-btn withdraw" id="withdrawBtn" type="button">
-        <span class="ico">↑</span> Вывод
+        <span class="ico">🤖</span> В бота
       </button>
       <button class="sheet-btn topup" id="topupBtn" type="button">
-        <span class="ico">↓</span> Пополнение
+        <span class="ico">🛒</span> К товарам
       </button>
     </div>
   </div>
@@ -987,7 +927,6 @@
 
       if (prevOwner && prevOwner !== newOwner) {
         const oldSlot = {
-          balance: localStorage.getItem('ghoust_balance'),
           history: localStorage.getItem('ghoust_history'),
           prices:  localStorage.getItem('ghoust_prices'),
           avatar:  localStorage.getItem('ghoust_avatar'),
@@ -1003,7 +942,6 @@
           try {
             const newSlot = JSON.parse(newSlotRaw);
             const map = {
-              balance: 'ghoust_balance',
               history: 'ghoust_history',
               prices:  'ghoust_prices',
               avatar:  'ghoust_avatar',
@@ -1020,7 +958,7 @@
             });
           } catch (e) {}
         } else {
-          ['ghoust_balance','ghoust_history','ghoust_prices','ghoust_avatar','ghoust_banner','ghoust_name','ghoust_uid','ghoust_admin_access'].forEach(key => {
+          ['ghoust_history','ghoust_prices','ghoust_avatar','ghoust_banner','ghoust_name','ghoust_uid','ghoust_admin_access'].forEach(key => {
             localStorage.removeItem(key);
           });
         }
@@ -1093,7 +1031,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    const LS_BALANCE = 'ghoust_balance';
     const LS_HISTORY = 'ghoust_history';
     const LS_USER = 'ghoust_user';
     const LS_PRICES = 'ghoust_prices';
@@ -1116,8 +1053,6 @@
   <path d="M12 88c0-22 17-38 38-38s38 16 38 38v2H12z" fill="currentColor"/>
 </svg>`;
 
-    const balanceAmount = $('balanceAmount');
-    const sheetBalanceSub = $('sheetBalanceSub');
     const payBtn = $('payBtn');
     const backBtn = $('backBtn');
     const supportBtn = $('supportBtn');
@@ -1151,21 +1086,6 @@
     const logoutBtn = $('logoutBtn');
 
     const bannerFileInput = $('bannerFileInput');
-
-    const balanceTopupModal = $('balanceTopupModal');
-    const balanceTopupInput = $('balanceTopupInput');
-    const balanceTopupError = $('balanceTopupError');
-    const balanceTopupCancel = $('balanceTopupCancel');
-    const balanceTopupConfirm = $('balanceTopupConfirm');
-
-    const withdrawModal = $('withdrawModal');
-    const withdrawSub = $('withdrawSub');
-    const withdrawError = $('withdrawError');
-    const withdrawMethod = $('withdrawMethod');
-    const withdrawRequisites = $('withdrawRequisites');
-    const withdrawAmount = $('withdrawAmount');
-    const withdrawCancel = $('withdrawCancel');
-    const withdrawConfirm = $('withdrawConfirm');
 
     const usernameModal = $('usernameModal');
     const usernameModalTitle = $('usernameModalTitle');
@@ -1222,28 +1142,6 @@
 
     function normalizeUsername(u) {
       return String(u || '').trim().replace(/^@/, '').toLowerCase();
-    }
-
-    function getBalance() {
-      const raw = Number(localStorage.getItem(LS_BALANCE));
-      return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
-    }
-
-    function setBalance(val) {
-      const safe = Math.max(0, Math.floor(Number(val) || 0));
-      localStorage.setItem(LS_BALANCE, String(safe));
-      renderBalanceUI();
-    }
-
-    function formatRub(n) {
-      return Math.floor(Number(n) || 0).toLocaleString('ru-RU') + ' ₽';
-    }
-
-    function renderBalanceUI() {
-      const bal = getBalance();
-      balanceAmount.textContent = formatRub(bal);
-      sheetBalanceSub.textContent = 'Текущий баланс: ' + formatRub(bal);
-      withdrawSub.textContent = 'Доступно: ' + formatRub(bal);
     }
 
     function loadKnownUsers() {
@@ -1583,98 +1481,10 @@
       localStorage.setItem(LS_OWNER, 'guest');
       saveUser(null);
       restoreOwnerSlot('guest');
-      renderBalanceUI();
       loadPrices();
       renderHistory();
       injectAdminButtonIfNeeded();
       closeProfileCard();
-    });
-
-    /* ПОПОЛНЕНИЕ БАЛАНСА */
-    function openBalanceTopup(prefill) {
-      balanceTopupInput.value = prefill ? String(prefill) : '';
-      balanceTopupError.classList.remove('show');
-      balanceTopupError.textContent = '';
-      document.querySelectorAll('#balanceTopupModal .preset').forEach(b => b.classList.remove('active'));
-      balanceTopupModal.classList.add('show');
-      setTimeout(() => balanceTopupInput.focus(), 180);
-    }
-    function closeBalanceTopup() { balanceTopupModal.classList.remove('show'); }
-
-    document.querySelectorAll('#balanceTopupModal .preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#balanceTopupModal .preset').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        balanceTopupInput.value = btn.dataset.val;
-      });
-    });
-    balanceTopupCancel.addEventListener('click', closeBalanceTopup);
-    balanceTopupModal.addEventListener('click', (e) => {
-      if (e.target === balanceTopupModal) closeBalanceTopup();
-    });
-    balanceTopupConfirm.addEventListener('click', () => {
-      const amount = Math.floor(Number(balanceTopupInput.value));
-      if (!amount || amount < 1) {
-        balanceTopupError.textContent = 'Введите сумму от 1 ₽';
-        balanceTopupError.classList.add('show');
-        return;
-      }
-      setBalance(getBalance() + amount);
-      addHistory({
-        title: 'Пополнение баланса',
-        amount: amount,
-        date: nowStr(),
-        meta: 'Сайт'
-      });
-      closeBalanceTopup();
-      showPaidOverlay('+' + formatRub(amount), 'Баланс пополнен');
-    });
-
-    /* ВЫВОД БАЛАНСА */
-    function openWithdrawModal() {
-      renderBalanceUI();
-      withdrawAmount.value = '';
-      withdrawRequisites.value = '';
-      withdrawError.classList.remove('show');
-      withdrawError.textContent = '';
-      withdrawModal.classList.add('show');
-      setTimeout(() => withdrawRequisites.focus(), 180);
-    }
-    function closeWithdrawModal() { withdrawModal.classList.remove('show'); }
-
-    withdrawCancel.addEventListener('click', closeWithdrawModal);
-    withdrawModal.addEventListener('click', (e) => {
-      if (e.target === withdrawModal) closeWithdrawModal();
-    });
-    withdrawConfirm.addEventListener('click', () => {
-      const bal = getBalance();
-      const method = withdrawMethod.value;
-      const req = withdrawRequisites.value.trim();
-      const amount = Math.floor(Number(withdrawAmount.value));
-      if (!req) {
-        withdrawError.textContent = 'Укажите реквизиты';
-        withdrawError.classList.add('show');
-        return;
-      }
-      if (!amount || amount < 1) {
-        withdrawError.textContent = 'Введите сумму от 1 ₽';
-        withdrawError.classList.add('show');
-        return;
-      }
-      if (amount > bal) {
-        withdrawError.textContent = 'Недостаточно средств на балансе';
-        withdrawError.classList.add('show');
-        return;
-      }
-      setBalance(bal - amount);
-      addHistory({
-        title: 'Вывод средств',
-        amount: -amount,
-        date: nowStr(),
-        meta: `${method}: ${req}`
-      });
-      closeWithdrawModal();
-      showPaidOverlay('−' + formatRub(amount), `Вывод через ${method}`);
     });
 
     function openAdmin() {
@@ -1693,8 +1503,7 @@
       grantUsernameInput.value = '';
       grantUserError.classList.remove('show');
       grantUserError.textContent = '';
-      const known = loadKnownUsers();
-      grantKnownHint.textContent = known.length ? 'Недавние: @' + known.slice(-3).join(', @') : '';
+      grantKnownHint.textContent = '';
       grantUserModal.classList.add('show');
       setTimeout(() => grantUsernameInput.focus(), 180);
     }
@@ -1798,7 +1607,6 @@
     });
 
     function openBalanceSheet() {
-      renderBalanceUI();
       balanceOverlay.classList.add('show');
       balanceSheet.classList.add('show');
     }
@@ -1827,13 +1635,22 @@
       setTimeout(() => { if (!document.hidden) window.open(url, '_blank'); }, 800);
     }
 
-    withdrawBtn.addEventListener('click', () => {
-      closeBalanceSheet();
-      openWithdrawModal();
-    });
+    function handleSheetAction(btn, action) {
+      if (btn.disabled) return;
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner small dark"></span>';
+      setTimeout(() => {
+        closeBalanceSheet();
+        openBot(action);
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }, 400);
+    }
+    withdrawBtn.addEventListener('click', () => handleSheetAction(withdrawBtn, null));
     topupBtn.addEventListener('click', () => {
       closeBalanceSheet();
-      openBalanceTopup();
+      switchTab('pay');
     });
 
     function setStatus(type, html) {
@@ -1866,7 +1683,6 @@
         const title = el.querySelector('.product-name') ? el.querySelector('.product-name').textContent.trim() : prodName;
         selectedProduct = { name: prodName, title, price };
         pendingCheckoutProduct = selectedProduct;
-        $('amountValue').textContent = formatRub(price);
         openUsernameModal(title);
       });
     });
@@ -1912,14 +1728,6 @@
         usernameInput.focus();
         return;
       }
-      const prod = pendingCheckoutProduct || selectedProduct || { name: 'unmute', title: 'unmute', price: prices.unmute };
-      const bal = getBalance();
-      if (bal < prod.price) {
-        closeUsernameModal();
-        setStatus('error', `Недостаточно средств (${formatRub(bal)}). Пополните баланс.`);
-        openBalanceTopup(prod.price - bal);
-        return;
-      }
       currentUsername = '@' + normalizeUsername(username);
       closeUsernameModal();
       openTopupModal();
@@ -1942,8 +1750,8 @@
 
       const prod = pendingCheckoutProduct || { title: 'unmute', price: prices.unmute };
       topupModalTitle.textContent = prod.title;
-      topupModalSub.textContent = `${currentUsername} — ${formatRub(prod.price)} (баланс: ${formatRub(getBalance())})`;
-      emailPay.textContent = 'Оплатить ' + formatRub(prod.price);
+      topupModalSub.textContent = `${currentUsername} — ${prod.price.toLocaleString('ru-RU')} ₽`;
+      emailPay.textContent = 'Оплатить ' + prod.price.toLocaleString('ru-RU') + ' ₽';
 
       topupModal.classList.add('show');
       setTimeout(() => emailInput.focus(), 180);
@@ -1980,7 +1788,7 @@
       let data = {};
       try { data = JSON.parse(text); } catch (e) {}
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || text || `HTTP ${res.status}: not found`);
+        throw new Error(data.error || text || 'Ошибка подтверждения в боте');
       }
       return data;
     }
@@ -2091,11 +1899,6 @@
       try {
         const prod = pendingCheckoutProduct || selectedProduct || { name: 'unmute', title: 'unmute', price: prices.unmute };
         const price = prod.price;
-        const bal = getBalance();
-        if (bal < price) {
-          throw new Error(`Недостаточно средств на балансе (${formatRub(bal)})`);
-        }
-
         const cleanUsername = normalizeUsername(currentUsername || (loadUser()?.username || presetUser || ''));
         if (!cleanUsername) throw new Error('Укажите @username');
 
@@ -2104,8 +1907,6 @@
           item: prod.name === 'admin_access' ? 'admin_panel' : prod.name,
           price: price
         });
-
-        setBalance(bal - price);
 
         if (prod.name === 'admin_access') {
           localStorage.setItem(LS_ADMIN_ACCESS, '1');
@@ -2119,11 +1920,10 @@
           meta: `@${cleanUsername}`
         });
 
-        clearStatus();
         closeTopupModal();
         pendingCheckoutProduct = null;
         selectedProduct = null;
-        showPaidOverlay(`−${formatRub(price)}`, `Покупка: ${prod.title}`);
+        showPaidOverlay(`−${price.toLocaleString('ru-RU')} ₽`, `Покупка: ${prod.title}`);
       } catch (err) {
         topupError.className = 'modal-error show';
         topupError.textContent = err?.message || 'Ошибка';
@@ -2166,7 +1966,6 @@
 
     function readCurrentData() {
       return {
-        balance: localStorage.getItem(LS_BALANCE),
         history: localStorage.getItem(LS_HISTORY),
         prices:  localStorage.getItem(LS_PRICES),
         avatar:  localStorage.getItem(LS_AVATAR),
@@ -2179,7 +1978,6 @@
 
     function writeData(d) {
       const map = {
-        balance: LS_BALANCE,
         history: LS_HISTORY,
         prices:  LS_PRICES,
         avatar:  LS_AVATAR,
@@ -2207,7 +2005,7 @@
     function restoreOwnerSlot(ownerId) {
       const raw = localStorage.getItem(ACC_PREFIX + ownerId);
       if (!raw) {
-        [LS_BALANCE, LS_HISTORY, LS_PRICES, LS_AVATAR, LS_BANNER, LS_NAME, LS_UID, LS_ADMIN_ACCESS].forEach(key => {
+        [LS_HISTORY, LS_PRICES, LS_AVATAR, LS_BANNER, LS_NAME, LS_UID, LS_ADMIN_ACCESS].forEach(key => {
           localStorage.removeItem(key);
         });
         return false;
@@ -2244,7 +2042,6 @@
     checkOwnerAndSwitch();
     ensureUid();
 
-    renderBalanceUI();
     loadPrices();
     renderUserUI();
     renderHistory();
