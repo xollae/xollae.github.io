@@ -1590,7 +1590,6 @@
       closeProfileCard();
     });
 
-    /* ПОПОЛНЕНИЕ БАЛАНСА */
     function openBalanceTopup() {
       balanceTopupInput.value = '';
       balanceTopupError.classList.remove('show');
@@ -1630,7 +1629,6 @@
       showPaidOverlay('+' + formatRub(amount), 'Баланс пополнен');
     });
 
-    /* ВЫВОД БАЛАНСА */
     function openWithdrawModal() {
       const bal = getBalance();
       withdrawSub.textContent = 'Доступно: ' + formatRub(bal);
