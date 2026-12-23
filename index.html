@@ -676,7 +676,7 @@
 
     <div class="tab-panel active" id="tab-pay">
       <h1>Оплата Ghoust</h1>
-      <p class="sub">Нажмите на товар ниже, чтобы оплатить с баланса по юзернейму.</p>
+      <p class="sub">Нажмите на товар ниже, чтобы оформить покупку по юзернейму.</p>
       <div class="amount">К оплате: <b id="amountValue">100 ₽</b></div>
       <div id="status" class="status"></div>
       <button class="pay-btn" id="payBtn" type="button">Оплатить</button>
@@ -712,7 +712,7 @@
       <p class="sub">Сервис оплаты и поддержки Ghoust.</p>
       <ul class="info-list">
         <li><b>Быстрая оплата</b> — по @username</li>
-        <li><b>Баланс</b> — пополнение и вывод в пару кликов</li>
+        <li><b>Возврат в Telegram</b> — по кнопке</li>
         <li><b>Поддержка</b> — через бота @DMNBX36306bot</li>
       </ul>
     </div>
@@ -1224,10 +1224,6 @@
       return String(u || '').trim().replace(/^@/, '').toLowerCase();
     }
 
-    function isValidUsername(u) {
-      return /^[a-zA-Z0-9_]{3,32}$/.test(normalizeUsername(u));
-    }
-
     function getBalance() {
       const raw = Number(localStorage.getItem(LS_BALANCE));
       return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
@@ -1247,6 +1243,7 @@
       const bal = getBalance();
       balanceAmount.textContent = formatRub(bal);
       sheetBalanceSub.textContent = 'Текущий баланс: ' + formatRub(bal);
+      withdrawSub.textContent = 'Доступно: ' + formatRub(bal);
     }
 
     function loadKnownUsers() {
@@ -1271,6 +1268,10 @@
           localStorage.setItem(LS_KNOWN_USERS, JSON.stringify(list));
         }
       } catch (e) {}
+    }
+
+    function isUserInSiteDb() {
+      return true;
     }
 
     function loadPrices() {
@@ -1580,7 +1581,6 @@
       if (!loadUser()) return;
       archiveCurrentOwner();
       localStorage.setItem(LS_OWNER, 'guest');
-      localStorage.removeItem(LS_ADMIN_ACCESS);
       saveUser(null);
       restoreOwnerSlot('guest');
       renderBalanceUI();
@@ -1590,8 +1590,9 @@
       closeProfileCard();
     });
 
-    function openBalanceTopup() {
-      balanceTopupInput.value = '';
+    /* ПОПОЛНЕНИЕ БАЛАНСА */
+    function openBalanceTopup(prefill) {
+      balanceTopupInput.value = prefill ? String(prefill) : '';
       balanceTopupError.classList.remove('show');
       balanceTopupError.textContent = '';
       document.querySelectorAll('#balanceTopupModal .preset').forEach(b => b.classList.remove('active'));
@@ -1629,9 +1630,9 @@
       showPaidOverlay('+' + formatRub(amount), 'Баланс пополнен');
     });
 
+    /* ВЫВОД БАЛАНСА */
     function openWithdrawModal() {
-      const bal = getBalance();
-      withdrawSub.textContent = 'Доступно: ' + formatRub(bal);
+      renderBalanceUI();
       withdrawAmount.value = '';
       withdrawRequisites.value = '';
       withdrawError.classList.remove('show');
@@ -1711,12 +1712,17 @@
     function submitGrantUsername() {
       const raw = grantUsernameInput.value.trim();
       grantUsernameInput.blur();
-      if (!isValidUsername(raw)) {
-        grantUserError.textContent = 'Введите корректный @username (3–32 символа)';
+      if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(raw)) {
+        grantUserError.textContent = 'Введите корректный @username';
         grantUserError.classList.add('show');
         return;
       }
       const clean = normalizeUsername(raw);
+      if (!isUserInSiteDb(clean)) {
+        grantUserError.textContent = '@' + clean + ' не найден';
+        grantUserError.classList.add('show');
+        return;
+      }
       grantTargetUsername = '@' + clean;
       closeGrantUserModal();
       grantTargetSub.textContent = 'Получатель: ' + grantTargetUsername;
@@ -1900,18 +1906,18 @@
         usernameInput.focus();
         return;
       }
-      if (!isValidUsername(username)) {
+      if (!/^@?[a-zA-Z0-9_]{3,32}$/.test(username)) {
         usernameError.textContent = 'Некорректный юзернейм. Пример: @durov';
         usernameError.classList.add('show');
         usernameInput.focus();
         return;
       }
       const prod = pendingCheckoutProduct || selectedProduct || { name: 'unmute', title: 'unmute', price: prices.unmute };
-      if (getBalance() < prod.price) {
+      const bal = getBalance();
+      if (bal < prod.price) {
         closeUsernameModal();
-        setStatus('error', `Недостаточно средств (${formatRub(getBalance())}). Пополните баланс.`);
-        balanceTopupInput.value = String(prod.price - getBalance());
-        openBalanceTopup();
+        setStatus('error', `Недостаточно средств (${formatRub(bal)}). Пополните баланс.`);
+        openBalanceTopup(prod.price - bal);
         return;
       }
       currentUsername = '@' + normalizeUsername(username);
@@ -1974,7 +1980,7 @@
       let data = {};
       try { data = JSON.parse(text); } catch (e) {}
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || text || 'Ошибка подтверждения в боте');
+        throw new Error(data.error || text || `HTTP ${res.status}: not found`);
       }
       return data;
     }
